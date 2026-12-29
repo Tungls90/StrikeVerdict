@@ -1,0 +1,12 @@
+{
+  "_readme": "Replace each url with your affiliate link. Set affiliate to true once it is one: the site then labels the button as a paid link.",
+  "deriv": { "url": "https://t.deriv.link?t=9PNLHTZVCUW8", "affiliate": true },
+  "olymptrade": { "url": "https://static.olymptrade.com/lands/GA-OTPO-LPL45-07-01n/index.html?af_siteid=GA-OTPO-LPL45-07-01n&affiliate_id=2176804&lref=&lrefch=affiliate&pixel=1&subid1=&subid2=&utm_source=affiliate&utm_medium=affiliate&utm_campaign=2176804", "affiliate": true },
+  "iq-option": { "url": "https://affiliate.iqoption.net/redir/?aff=751689&aff_model=revenue&afftrack=", "affiliate": true },
+  "pocket-option": { "url": "https://pocketoption.com/", "affiliate": false },
+  "quotex": { "url": "https://quotex.com/", "affiliate": false },
+  "binomo": { "url": "https://binomo.com/", "affiliate": false },
+  "world-forex": { "url": "https://wforex.com/p/p545845", "affiliate": true },
+  "closeoption": { "url": "https://www.closeoption.com/referral/801531752566861", "affiliate": true },
+  "gc-option": { "url": "https://en.gcoption.com/?partner_id=6204411", "affiliate": true }
+}

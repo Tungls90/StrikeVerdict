@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro'; import { brokers } from '../../data/brokers'; import { site } from '../../data/site'; import { scams, reported } from '../../data/scams';
+type Row = { name: string; by: string; date?: string; note: string; url: string; label: string; review?: string; primary: boolean };
+const clones: Row[] = [
+  { name: 'Binomo Crypto (binomocrypto.com)', by: 'Netherlands, AFM', date: '13 August 2026', note: 'Suspected boiler room using a name close to Binomo.', url: 'https://www.iosco.org/i-scan/?id=55887', label: 'IOSCO I-SCAN alert 55887', primary: false },
+  { name: 'Binomo Fx Trading', by: 'United Kingdom, FCA', note: 'Unauthorised firm using a name close to Binomo.', url: 'https://www.fca.org.uk/news/warnings/binomo-fx-trading', label: 'FCA warning', primary: false },
+  { name: 'Pocket Option FX', by: 'United Kingdom, FCA', note: 'Unauthorised firm using a name close to Pocket Option.', url: 'https://fca.org.uk/news/warnings/pocket-option-fx', label: 'FCA warning', primary: false },
+];
+const rows: Row[] = [...brokers.flatMap((b) => b.warnings.map((w) => ({ name: b.name, by: w.authority, date: w.date, note: w.note, url: w.source.url, label: w.source.label, review: b.slug, primary: w.primary }))), ...clones];
+const time = (d?: string) => (d ? Date.parse(d.length === 4 ? `1 January ${d}` : d.split(' ').length === 2 ? `1 ${d}` : d) : 0);
+rows.sort((a, b) => time(b.date) - time(a.date));
+const toc = [['latest', 'Latest warnings'], ['tricks', 'How the scams work'], ['blacklist', 'Names to avoid'], ['alerts-list', 'Regulator alerts'], ['victim', 'If you have been scammed'], ['strategy', 'Signals and robots'], ['report', 'Report a scam']];
+const tricks = [
+  ['promises', 'Promises that are too good', 'Placing a trade is easy. Winning often enough to profit is not. Treat any claim of guaranteed profit, a 90% win rate or a "risk-free" trade as a reason to leave.'],
+  ['calls', 'Calls and messages you did not ask for', 'A friendly "senior broker" or a contact from a dating app or chat group suggests a platform. Real brokers do not need to cold-call. We never contact anyone to open an account or trade.'],
+  ['managers', 'Account managers who trade for you', 'With most brokers, your loss is their gain. An adviser who works for the broker and tells you what to trade has every reason to be wrong. Large accounts can be emptied in hours.'],
+  ['bonus', 'Bonuses that lock your deposit', 'The money arrives at once and the condition appears later: you must trade 20 or 40 times the amount before you can withdraw anything.'],
+  ['rigged', 'Prices that move at the last second', 'If the broker sets its own price, compare it with an independent chart. The CFTC describes complaints where the countdown on a winning trade was extended until it lost.'],
+  ['funnel', 'Sites that pass you to another broker', 'You click on one name and register with another. Some "review" and signal sites exist only to do this. Check that the company in the agreement is the one you chose.'],
+  ['clone', 'Copies of real brokers', 'One letter changes, or a word such as "FX" or "Pro" is added. Regulators have listed copies of Binomo and Pocket Option.'],
+  ['fee', 'A fee to release your money', 'You are told to pay a "tax", "insurance" or "verification" fee before a withdrawal. The fee is the scam. Nobody releases the money afterwards.'],
+];
+---
+<Base title="Binary options scams and blacklist" description="Binary options scam warnings: latest cases, names to avoid, regulator alerts, how the tricks work and what to do if you have lost money." crumbs={[['Scams', '/scams/']]}>
+  <div class="wrap">
+    <header class="page-head"><h1>Binary options scams and blacklist</h1><p class="lede">Names to avoid, the tricks behind them and what to do if you have already paid. Updated {site.checkedLabel}.</p><div class="actions" style="margin-top:var(--s4)"><a class="btn btn-main" href="#victim">I have been scammed</a><a class="btn" href="#report">Report a scam</a></div></header>
+    <p class="never"><strong>We will never call or message you.</strong> Anyone who says they work for {site.name} and asks you to open an account or send money is a scammer.</p>
+    <div class="review">
+      <div>
+        <section id="latest"><h2>Latest warnings</h2>
+          <ul class="slist">{scams.map((s) => <li><a href={`/scams/${s.slug}/`}><time datetime={s.iso}>{s.date}</time><strong>{s.name}</strong><span>{s.summary}</span><em class:list={{ court: s.basis === 'court' }}>{s.basis === 'court' ? 'Court order' : 'Reviewers say avoid'}</em></a></li>)}</ul></section>
+
+        <section id="tricks" class="gap-top"><h2>How the scams work</h2><p class="soft" style="margin-top:.6rem;max-width:62ch">Binary options are a real product, though most people lose money on them. These are the ways dishonest firms make sure you lose.</p>
+          <div class="tricks">{tricks.map(([, h, p]) => <div><h3>{h}</h3><p>{p}</p></div>)}</div></section>
+
+        <section id="blacklist" class="gap-top prose"><h2>Names to avoid</h2>
+          <p>These older names are on the <a href="https://www.binaryoptions.net/scams" rel="nofollow noopener">BinaryOptions.net list</a> of scams and operators it does not recommend. We have not investigated each one. Some may be closed, and a listing can mean poor service rather than fraud.</p>
+          <h3>Brokers</h3><ul class="names">{reported.brokers.map((n) => <li>{n}</li>)}</ul>
+          <h3>Signals and robots</h3><ul class="names">{reported.signals.map((n) => <li>{n}</li>)}</ul></section>
+
+        <section id="alerts-list" class="gap-top"><h2>Regulator alerts</h2><p class="soft" style="margin:.6rem 0 var(--s4);max-width:62ch">This table includes brokers we review. An alert usually means a firm is not authorised in that country. It is not proof of fraud.</p>
+          <div class="field" style="max-width:24rem;margin-bottom:var(--s3)"><label for="q">Search by broker or regulator</label><input id="q" type="search" autocomplete="off" /></div>
+          <p id="qn" class="soft" role="status">{rows.length} alerts</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Regulator alerts"><table style="min-width:46rem"><thead><tr><th scope="col">Name</th><th scope="col">Regulator</th><th scope="col">Date</th><th scope="col">What it says</th><th scope="col">Source</th></tr></thead>
+      <tbody id="alerts">{rows.map((r) => <tr><td><strong>{r.review ? <a href={`/reviews/${r.review}/`}>{r.name}</a> : r.name}</strong></td><td>{r.by}</td><td>{r.date ?? 'Not confirmed'}</td><td>{r.note}</td><td><a href={r.url} rel="nofollow noopener">{r.label}</a>{!r.primary && <span class="small soft"> Original not opened</span>}</td></tr>)}</tbody></table></div>
+    <p class="small soft" style="margin-top:var(--s3)">This is not a complete list. Checked {site.checkedLabel}. Search <a href="https://www.iosco.org/i-scan/">IOSCO I-SCAN</a> and the <a href="https://www.cftc.gov/LearnAndProtect/Resources/Check/redlist.htm">CFTC RED List</a> for any broker that is not here.</p>
+        </section>
+
+        <section id="victim" class="gap-top prose"><h2>What to do if you have been scammed</h2><p>Act today. A card payment is easier to dispute in the first days, and every day gives the scammer time to ask for more.</p>
+          <ol class="steps"><li><strong>Stop paying.</strong> Send nothing more, even to "unlock" a withdrawal. Remove any remote access app they asked you to install.</li>
+            <li><strong>Save the evidence.</strong> Keep chats, emails, receipts, wallet addresses, trade history and the exact web address. Take screenshots before your account is closed.</li>
+            <li><strong>Ask for your money in writing.</strong> Request a withdrawal and note the date. If they refuse, ask which rule they are using.</li>
+            <li><strong>Call your bank or card issuer.</strong> Say you believe it is fraud and ask about a chargeback. If you paid in crypto, tell the exchange you sent it from.</li>
+            <li><strong>Report it.</strong> Tell the police and your financial regulator. If the broker has a licence, complain to that regulator too.</li>
+            <li><strong>Protect your identity.</strong> If you sent ID or card photos, cancel the card and watch for accounts opened in your name.</li></ol>
+          <p><strong>Beware of recovery offers.</strong> People who promise to get your money back for an upfront fee are often the same criminals. We never charge for help.</p></section>
+
+        <section id="strategy" class="gap-top prose"><h2>How to judge a signal service or robot</h2><p>Ask the seller for these five things. A real trader can answer them all.</p>
+          <ul><li>Every trade over at least six months, including the losses</li><li>The payout and expiry used for each trade</li><li>How the method works, in plain words</li><li>A trial that does not need a deposit with one named broker</li><li>How the seller is paid</li></ul>
+          <p>A high win rate proves little on its own. With an 80% payout you need 55.6% wins to break even, and a screenshot can hide the losing days.</p><p>If you want to test a method, record 100 demo trades and check the result in our <a href="/tools/">calculators</a>.</p></section>
+
+    <section id="report" class="gap-top"><h2>Report a scam</h2><p class="soft" style="margin:.6rem 0 var(--s4);max-width:62ch">We use reports to decide what to investigate. We do not publish them automatically, and we cannot recover money.</p>
+      <form class="form" id="rp-form">
+        <div class="two"><div class="field"><label for="r1">Broker name</label><input id="r1" name="broker" required minlength="2" maxlength="80" /></div><div class="field"><label for="r2">Web address (optional)</label><input id="r2" name="site" maxlength="200" inputmode="url" /></div></div>
+        <div class="field"><label for="r3">What went wrong?</label><select id="r3" name="kind" required><option value="">Choose one</option><option value="withdrawal">Withdrawal blocked or delayed</option><option value="clone">Fake or copycat site</option><option value="pressure">Pressure calls or messages</option><option value="other">Something else</option></select></div>
+        <div class="field"><label for="r4">Tell us what happened</label><textarea id="r4" name="body" required minlength="40" maxlength="4000" aria-describedby="r4h"></textarea><p class="hint" id="r4h">Dates and amounts help. Never include passwords, card numbers or ID documents.</p></div>
+        <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <p class="msg" role="status" tabindex="-1" hidden></p><div><button class="btn btn-main">Send report</button></div>
+      </form></section>
+      </div>
+      <aside class="side"><nav aria-label="On this page"><h2 class="h-small">On this page</h2><ul class="toc">{toc.map(([id, l]) => <li><a href={`#${id}`}>{l}</a></li>)}</ul></nav>
+        <div style="margin-top:var(--s4)"><h2 class="h-small">Before you choose a broker</h2><ul class="toc"><li><a href="/learn/check-a-broker/">Seven checks to make</a></li><li><a href="/reviews/">Read broker reviews</a></li><li><a href="/learn/where-binary-options-are-banned/">Where they are banned</a></li></ul></div></aside>
+    </div>
+  </div>
+</Base>
+<script>
+  import { send } from '../../scripts/form';
+  send('rp-form', '/api/report', {}, 'Report sent. Thank you. If you have lost money, contact your bank and the police now.');
+  const q = document.getElementById('q') as HTMLInputElement, rows = [...document.querySelectorAll<HTMLElement>('#alerts tr')], n = document.getElementById('qn')!;
+  q.addEventListener('input', () => { const v = q.value.trim().toLowerCase(); let c = 0; rows.forEach((r) => { r.hidden = !r.textContent!.toLowerCase().includes(v); if (!r.hidden) c++; }); n.textContent = c ? `${c} ${c === 1 ? 'alert' : 'alerts'}` : 'No alert here matches. That does not mean the broker is approved, so search I-SCAN as well.'; });
+</script>

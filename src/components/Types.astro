@@ -1,0 +1,19 @@
+---
+/* Four contract types drawn as small price charts. The line draws itself when the section comes into view. */
+const types = [
+  { name: 'Up or down', at: 'Every broker here', text: 'You win if the price ends on the side you chose. This is the standard trade.', d: 'M8 92 L34 78 L58 98 L86 70 L112 82 L140 52 L168 62 L196 36 L232 28', guides: ['M8 92 H232'], end: [232, 28] },
+  { name: 'Touch', at: 'Deriv', text: 'You win if the price reaches a level at any time. It does not have to stay there.', d: 'M8 96 L36 84 L62 90 L92 58 L118 30 L144 56 L172 50 L200 78 L232 86', guides: ['M8 30 H232'], end: [118, 30] },
+  { name: 'Stay in a range', at: 'Deriv, Olymptrade', text: 'You win if the price stays between two levels. One step outside ends the trade.', d: 'M8 66 L34 54 L60 78 L88 58 L116 82 L146 62 L174 74 L202 50 L232 64', guides: ['M8 34 H232', 'M8 98 H232'], end: [232, 64] },
+  { name: 'Target price', at: 'Deriv, IQ Option', text: 'You choose the level to beat. The further away it is, the more it pays and the less often it wins.', d: 'M8 100 L36 90 L64 96 L92 72 L122 78 L150 54 L178 58 L206 34 L232 24', guides: ['M8 44 H232'], end: [232, 24] },
+];
+---
+<section class="section wrap" id="types"><div class="head"><div><h2>Four ways a trade can win</h2><p>The dashed line is what the price has to beat, reach or respect. The dot marks the moment that decides the trade.</p></div></div>
+  <ul class="types">{types.map((t) => <li><svg viewBox="0 0 240 120" aria-hidden="true">{t.guides.map((g) => <path class="tg" d={g} />)}<path class="tl" pathLength="1" d={t.d} /><circle class="td" cx={t.end[0]} cy={t.end[1]} r="5.5" /></svg><h3>{t.name}</h3><p>{t.text}</p><p class="small soft">Offered by: {t.at}</p></li>)}</ul>
+  <p style="margin-top:var(--s4)"><a href="/learn/what-are-binary-options/">How binary options work</a></p></section>
+<script>
+  const box = document.querySelector('.types')!;
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    box.classList.add('wait');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { box.classList.remove('wait'); io.disconnect(); } }, { threshold: 0.25 }); io.observe(box);
+  }
+</script>

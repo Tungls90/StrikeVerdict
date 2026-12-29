@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro'; import { site } from '../data/site';
+---
+<Base title="About StrikeVerdict" description="Who we are, how we work and how to contact us." crumbs={[['About', '/about/']]}><div class="wrap" style="padding-bottom:var(--s7)"><header class="page-head"><h1>About StrikeVerdict</h1><p class="lede">We judge binary options brokers on evidence you can check yourself.</p></header><article class="prose">
+<p>Most lists of binary options brokers call every firm trusted. Regulators often say otherwise. We put the two side by side, show our sources and explain the maths that brokers leave out.</p>
+<h2>How we work</h2><p>We read regulators' alert lists, broker terms and published reviews, then write each review to the <a href="/methodology/">same plan</a>. We say when we could not confirm something. We have not tested these brokers with our own money.</p>
+<h2>Corrections</h2><p>Brokers and readers can both ask for a correction. Send the page address and a source we can check. We fix errors, and we do not remove accurate information because a broker asks.</p>
+<h2>Contact</h2><p>Email <a href={`mailto:${site.email}`}>{site.email}</a>.{site.operator && ` The site is run by ${site.operator}.`} We never call people, give trading signals or ask for deposits. Anyone who does so in our name is an impostor.</p></article></div></Base>

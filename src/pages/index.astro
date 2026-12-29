@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro'; import BrokerList from '../components/BrokerList.astro'; import Types from '../components/Types.astro'; import Quiz from '../components/Quiz.astro'; import PayoutGap from '../components/PayoutGap.astro';
+import '../styles/home.css';
+import { brokers } from '../data/brokers'; import { site } from '../data/site'; import { topics, listFor } from '../data/topics';
+import { getCollection } from 'astro:content';
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const picks = [['all', 'All brokers'], ['five', '$5 or less'], ['short', 'Trades under 30 seconds'], ['long', 'Trades of a day or more'], ['mt', 'MetaTrader'], ['copy', 'Copy trading'], ['nofee', 'No withdrawal fee'], ['licence', 'Licensed']];
+const faq = [
+  ['Are binary options a scam?', 'The product is real, but many sellers have been fraudulent, and regulators in several regions ban it for retail clients. Check the company and its alerts before you pay in.'],
+  ['How much do I need to start?', 'Between $1 and $10 at the brokers here. Start on a free demo, because it shows you the payouts without any cost.'],
+  ['What win rate do I need?', 'At an 80% payout you must win 55.6% of trades just to break even. At 90% it is 52.6%. Winning half your trades loses money.'],
+  ['Is it gambling?', 'Very short trades come close, because the outcome is mostly chance and the payout favours the broker. Never stake money you need.'],
+  ['Can I trade binary options in my country?', 'The EU, the UK, Australia, Canada and Israel ban or restrict them for retail clients. Check your own regulator first.'],
+];
+const payouts = brokers.filter((b) => b.payout && b.payout < 100).map((b) => ({ n: b.name, p: b.payout }));
+---
+<Base title="StrikeVerdict: binary options broker reviews with sources" description="Reviews of nine binary options brokers: licences, regulator alerts, payouts, withdrawals and bonuses. Every review lists its sources." schema={{ '@type': 'WebSite', name: site.name, url: site.url }}>
+  <section class="hero" aria-label="Payout simulator">
+    <canvas id="hero-c" role="img" aria-label="Simulated balances of 100 traders. The result is described in the text below."></canvas>
+    <p class="hero-ends end-up"><b id="k-up">–</b><span>finish in profit</span></p>
+    <p class="hero-ends end-down"><b id="k-down">–</b><span>do not</span></p>
+    <div class="wrap hero-copy">
+      <h1>See the odds before you pick a broker</h1>
+      <p class="lede">100 simulated traders each place 100 binary options trades. The payout your broker sets decides who survives.</p>
+      <div class="actions" style="margin-top:var(--s4)"><a class="btn btn-main" href="#brokers">See all {brokers.length} brokers</a><a class="btn" href="/compare/">Compare brokers</a></div>
+    </div>
+    <div class="hero-dock" id="dock"><div class="wrap">
+      <p id="sim-out" role="status">An 82% payout needs 54.9% wins to break even.</p>
+      <div class="range"><label for="sim-p">Payout <output id="sim-po">82%</output></label><input type="range" id="sim-p" min="60" max="100" value="82" /></div>
+      <div class="range"><label for="sim-w">Trades won <output id="sim-wo">50%</output></label><input type="range" id="sim-w" min="40" max="65" value="50" /></div>
+      <button class="btn" id="sim-r">Run again</button>
+    </div></div>
+  </section>
+
+  <Quiz />
+
+  <section class="section wrap" id="brokers">
+    <div class="head"><div><h2>Browse all brokers</h2><p>Pick what matters to you. The brokers that match stay on the list.</p></div><p id="qcount" role="status">{brokers.length} brokers match</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter brokers">{picks.map(([v, l], n) => <button class="chip" type="button" data-f={v} aria-pressed={n === 0 ? 'true' : 'false'}>{l}</button>)}</div>
+    <BrokerList list={brokers} />
+    <p class="small soft" style="margin-top:var(--s3)">Your whole stake is at risk on every trade. We choose the first three places, and they are not a safety ranking. <a href="/methodology/">How we review</a></p>
+  </section>
+
+  <section class="section wrap split" id="topics"><div class="stack"><h2>Know what you need?</h2><p class="soft">Each page lists the brokers that fit, what testers found and what to check before you pay in.</p></div>
+    <ul class="topics">{topics.map((t) => <li><a href={`/brokers/${t.slug}/`}><strong>{t.label}</strong><span>{listFor(t).length} brokers</span></a></li>)}</ul></section>
+
+  <section class="fall band" id="fall" aria-label="How payout changes results">
+    <div class="fall-pin">
+      <canvas id="fall-c" role="img" aria-label="100 traders with a 50% win rate. As the payout falls from 98% to 60%, almost all of them end below break even."></canvas>
+      <div class="wrap fall-copy"><h2>Same traders, same trades, lower payout</h2><p class="fall-num"><b id="fall-n">46</b>of 100 in profit</p></div>
+      <div class="fall-foot"><div class="wrap"><p>At a payout of <span id="fall-p">98%</span>. <span id="fall-b"></span></p></div></div>
+    </div>
+    <script type="application/json" id="fall-data" is:inline set:html={JSON.stringify(payouts)} />
+  </section>
+
+  <section class="section wrap">
+    <div class="head"><div><h2>The payout in the advert is not the one you always get</h2><p>The same currency pair pays less in quiet hours. That raises the number of trades you have to win.</p></div></div>
+    <PayoutGap />
+  </section>
+  <Types />
+  <section class="section wrap">
+    <div class="head"><h2>Two checks worth more than any review</h2></div>
+    <div class="sides">
+      <div class="up"><h3>Withdraw early</h3><p style="margin-top:.6rem">Deposit the minimum, place a few trades, then withdraw. A broker that stalls over $20 will stall over $2,000. Do this before you accept any bonus.</p></div>
+      <div class="down"><h3>Know who holds your money</h3><p style="margin-top:.6rem">Find the company name in the client agreement and look it up in the regulator's register. A certificate on the broker's own website proves nothing.</p></div>
+    </div>
+    <p style="margin-top:var(--s5)"><a href="/learn/check-a-broker/">Read the full broker checklist</a></p>
+  </section>
+  <section class="section wrap split">
+    <div class="stack"><h2>Learn how the product works</h2><p class="soft">Short guides on the maths, the law and the tricks. Start with the six steps, then record your demo trades in the journal.</p><p class="actions"><a class="btn" href="/learn/">All guides</a><a class="btn" href="/learn/strategies/">Strategies</a><a class="btn" href="/tools/journal/">Trade journal</a></p></div>
+    <ul class="links"><li><a href="/learn/how-to-trade-in-6-steps/"><strong>How to trade in 6 steps</strong><span>From checking the law to your first withdrawal</span></a></li>{guides.map((g) => <li><a href={`/learn/${g.id}/`}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}</ul>
+  </section>
+  <section class="section wrap split" id="faq"><h2>Common questions</h2><div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+</Base>
+<script>import '../scripts/home'; import '../scripts/quiz';</script>
+<script>
+  // Quick filter: matching rows glide into place where the browser supports view transitions.
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('#chips .chip')], rows = [...document.querySelectorAll<HTMLElement>('#blist > li')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  rows.forEach((r, i) => r.style.setProperty('view-transition-name', 'broker-' + i));
+  const show = (f: string) => {
+    const ok = rows.filter((r) => f === 'all' || (f === 'five' ? +r.dataset.deposit! <= 5 : r.dataset[f] === '1'));
+    rows.forEach((r) => (r.hidden = !ok.includes(r)));
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.f === f)));
+    document.getElementById('qcount')!.textContent = `${ok.length} ${ok.length === 1 ? 'broker matches' : 'brokers match'}`;
+  };
+  document.getElementById('chips')!.addEventListener('click', (e) => {
+    const f = (e.target as HTMLElement).closest<HTMLElement>('.chip')?.dataset.f; if (!f) return;
+    if (!document.startViewTransition || calm.matches || document.hidden) return show(f);
+    // A quick second click skips the running animation, which is fine.
+    document.startViewTransition(() => show(f)).ready.catch(() => {});
+  });
+</script>

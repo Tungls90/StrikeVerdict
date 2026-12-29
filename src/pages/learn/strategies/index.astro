@@ -1,0 +1,11 @@
+---
+import Base from '../../../layouts/Base.astro'; import StrategyChart from '../../../components/StrategyChart.astro'; import { getCollection } from 'astro:content';
+const all = (await getCollection('strategies')).sort((a, b) => a.data.order - b.data.order), test = all[0], list = all.slice(1);
+---
+<Base title="Binary options strategies" description="Six binary options strategies explained with example rules, charts and the conditions where each one fails." crumbs={[['Learn', '/learn/'], ['Strategies', '/learn/strategies/']]}>
+  <div class="wrap" style="padding-bottom:var(--s7)"><header class="page-head"><h1>Binary options strategies</h1><p class="lede">No strategy here is proven to beat the payout. Each page gives you clear rules to test, and tells you when the method breaks down.</p></header>
+    <section class="sfirst"><div class="stack"><h2>Start here: {test.data.title.toLowerCase()}</h2><p>If you try ten methods for 20 trades each, one will almost always look like a winner by luck. Learn how to tell the difference first.</p><p><a class="btn btn-main" href={`/learn/strategies/${test.id}/`}>Read how to test</a></p></div><StrategyChart kind="ranges" caption={test.data.caption} /></section>
+    <ul class="slib">{list.map((g) => <li><StrategyChart kind={g.data.chart} caption="" small /><div><h2><a href={`/learn/strategies/${g.id}/`}>{g.data.title}</a></h2><p>{g.data.description}.</p><dl>{g.data.facts.slice(1).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div></li>)}</ul>
+    <section class="gap-top split"><h2>Where strategies stop working</h2><dl class="defs"><div><dt>Weekend and OTC assets</dt><dd>The broker sets these prices itself. Methods based on news or on other traders' orders have nothing to work with.</dd></div><div><dt>Synthetic indices</dt><dd>Prices come from a random number generator, so past movement says nothing about the next one.</dd></div><div><dt>Low payouts</dt><dd>At a 70% payout you need to win 58.8% of trades. A method that breaks even at 85% loses here.</dd></div></dl></section>
+  </div>
+</Base>

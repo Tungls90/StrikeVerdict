@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+  /* 1. Primitives: raw brand values. See docs/brand-guidelines.md */
+  --plum-950: #1b1323; --plum-900: #261b31; --plum-800: #33253f; --plum-700: #4a3957; --plum-400: #8b769b; --plum-200: #c5b7ce; --plum-50: #f6f0f8;
+  --ice-200: #b2ecf6; --ice-300: #86dcec; --ice-500: #3aa6bf; --ice-900: #173f4c; --ice-950: #0d2129;
+  --coral-300: #ff9c7e; --coral-500: #e2704f; --coral-900: #50241f; --coral-950: #2a0f08;
+  /* 2. Semantic: what a colour is for */
+  --ground: var(--plum-950); --raised: var(--plum-900); --raised-2: var(--plum-800); --line: var(--plum-700); --line-strong: var(--plum-400);
+  --text: var(--plum-50); --soft: var(--plum-200);
+  --above: var(--ice-300); --above-hover: var(--ice-200); --above-deep: var(--ice-900); --on-above: var(--ice-950);
+  --below: var(--coral-300); --below-deep: var(--coral-900); --on-below: var(--coral-950);
+  --chart-up: var(--ice-500); --chart-down: var(--coral-500);
+  /* 3. Component and layout */
+  --control-h: 2.9rem; --radius-control: 5px; --radius-panel: 8px;
+  --s1: .5rem; --s2: .75rem; --s3: 1rem; --s4: 1.5rem; --s5: 2.25rem; --s6: 3.5rem; --s7: clamp(4.5rem, 9vw, 7.5rem);
+  --wrap: 76rem;
+}

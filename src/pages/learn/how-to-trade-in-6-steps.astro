@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro'; import { site } from '../../data/site';
+const steps: [id: string, title: string][] = [['law', 'Check that it is legal where you live'], ['broker', 'Choose a broker and look it up'], ['demo', 'Practise on a demo account'], ['ticket', 'Read the ticket before you press buy'], ['stake', 'Set your stake and your limits'], ['withdraw', 'Withdraw early and check your numbers']];
+const title = 'How to trade binary options in 6 steps';
+---
+<Base title={title} description="Six steps from checking the law to your first withdrawal, with a practice ticket that shows what each trade risks." crumbs={[['Learn', '/learn/'], ['How to trade in 6 steps', '/learn/how-to-trade-in-6-steps/']]} schema={{ '@type': 'Article', headline: title, author: { '@type': 'Organization', name: site.name }, dateModified: site.checked }}>
+  <div class="wrap" style="padding-bottom:var(--s7)">
+    <header class="page-head"><h1>{title}</h1><p class="lede">Most of the work comes before the first real trade. Stop at any step that fails, and you have lost nothing.</p><p class="soft small" style="margin-top:var(--s3)">Updated {site.checkedLabel}</p></header>
+    <ol class="six">
+      <li id="law"><h2>{steps[0][1]}</h2><div class="stack">
+        <p>The EU, the UK, Australia, Canada and Israel ban or restrict binary options for retail clients. A broker that signs you up anyway is ignoring your regulator, and you will have little help if it does not pay.</p>
+        <p class="stop"><strong>Stop here if</strong> your country bans them.</p><p><a href="/learn/where-binary-options-are-banned/">Where binary options are banned</a></p></div></li>
+      <li id="broker"><h2>{steps[1][1]}</h2><div class="stack">
+        <p>Find the company name in the client agreement. Search for it in the regulator's own register, then in our list of alerts. Do this before you register, because your details are hard to take back.</p>
+        <p class="stop"><strong>Stop here if</strong> you cannot find out which company would hold your money.</p>
+        <p class="actions"><a class="btn btn-main" href="/brokers/">Compare brokers</a><a class="btn" href="/learn/check-a-broker/">Broker checklist</a></p></div></li>
+      <li id="demo"><h2>{steps[2][1]}</h2><div class="stack">
+        <p>All nine brokers we review offer a demo. Choose one asset, one expiry time and one written reason for entering a trade. Keep to them for at least 100 trades and record every one, including those you regret.</p>
+        <p>A demo teaches you the platform and your win rate. It does not teach you how you behave when real money is at stake.</p>
+        <p class="stop"><strong>Stop here if</strong> your win rate is below break-even after 100 trades.</p><p class="actions"><a class="btn" href="/learn/strategies/">Pick a strategy to test</a><a class="btn" href="/tools/journal/">Open the trade journal</a></p></div></li>
+      <li id="ticket"><h2>{steps[3][1]}</h2><div class="stack">
+        <p>Every ticket shows a stake, a payout and an expiry time. Change the numbers below to see what they mean for you. This is a practice ticket, so nothing is bought.</p>
+        <form class="ticket" id="tk"><div class="ticket-in"><div class="field"><label for="ts">Stake ($)</label><input id="ts" type="number" inputmode="decimal" min="0.01" max="1000000" step="any" value="10" required /></div><div class="field"><label for="tp">Payout (%)</label><input id="tp" type="number" inputmode="decimal" min="1" max="1000" step="any" value="82" required /></div></div>
+          <dl class="ticket-out"><div class="w"><dt>If you win</dt><dd id="tw">+$8.20</dd></div><div class="l"><dt>If you lose</dt><dd id="tl">−$10.00</dd></div></dl>
+          <p id="tn" role="status">You need to win 54.9% of trades like this to break even.</p></form>
+        <p>Check the payout on every trade. It can drop by 10 points or more in quiet hours.</p></div></li>
+      <li id="stake"><h2>{steps[4][1]}</h2><div class="stack">
+        <p>Keep each stake at 1% of your balance or less. With $100, that means $1. Write down the most you can lose in a day and in a month, and stop when you reach either figure.</p>
+        <p>Never raise a stake to win back a loss. Decline the bonus as well, because it can lock your money until you have traded many times its value.</p>
+        <p class="stop"><strong>Stop here if</strong> you would need this money for rent, food or debt.</p><p><a href="/learn/stake-size-and-losing-streaks/">Stake size and losing streaks</a></p></div></li>
+      <li id="withdraw"><h2>{steps[5][1]}</h2><div class="stack">
+        <p>Deposit the minimum, place a few small trades, then ask for a withdrawal. Note how long it takes and what arrives. Do this before you add more money.</p>
+        <p>After that, compare your win rate with break-even once a month. If you are behind, trading more often will only lose money faster.</p>
+        <p class="stop"><strong>Stop here if</strong> the broker delays, adds a fee or asks for another deposit before it pays.</p><p><a href="/scams/#report">Report a broker that will not pay</a></p></div></li>
+    </ol>
+    <ul class="links" style="max-width:52rem;margin-top:var(--s6)"><li><a href="/learn/break-even-win-rate/"><strong>Next: break-even win rate, explained</strong><span>Why winning half your trades still loses money</span></a></li><li><a href="/tools/journal/"><strong>Trade journal</strong><span>Record your trades and see whether you are ahead of break-even</span></a></li></ul>
+  </div>
+</Base>
+<script>
+  const $ = (i: string) => document.getElementById(i)!, s = $('ts') as HTMLInputElement, p = $('tp') as HTMLInputElement;
+  const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const run = () => {
+    [s, p].forEach((e) => e.setAttribute('aria-invalid', String(!e.checkValidity())));
+    if (!s.checkValidity() || !p.checkValidity()) { $('tw').textContent = $('tl').textContent = '–'; $('tn').textContent = 'Enter a stake above zero and a payout from 1 to 1,000.'; return; }
+    $('tw').textContent = '+' + usd(+s.value * +p.value / 100); $('tl').textContent = '−' + usd(+s.value);
+    $('tn').textContent = `You need to win ${(10000 / (100 + +p.value)).toFixed(1)}% of trades like this to break even.`;
+  };
+  $('tk').addEventListener('input', run); $('tk').addEventListener('submit', (e) => e.preventDefault()); run();
+</script>

@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import Shot from '../../components/Shot.astro'; import Visit from '../../components/Visit.astro';
+import { brokers, breakEven, type ListedBroker } from '../../data/brokers'; import { site } from '../../data/site';
+export const getStaticPaths = () => brokers.map((b) => ({ params: { slug: b.slug }, props: { b } }));
+const { b } = Astro.props as { b: ListedBroker }; const d = b.d, x = b.x, t = d.test;
+const others = brokers.filter((x) => x.slug !== b.slug).slice(0, 4);
+const toc: [string, string][] = [['pros', 'Pros and cons'], ...(b.x.shots.length ? [['screens', 'Screenshots'] as [string, string]] : []), ['company', 'Company and licence'], ['alerts', 'Regulator alerts'], ['accounts', 'Accounts'], ['markets', 'Markets'], ['contracts', 'Contract types'], ['payouts', 'Payouts'], ['expiry', 'Expiry times'], ['platform', 'Platform'], ['features', 'Extra tools'], ['payments', 'Deposits and withdrawals'], ['bonuses', 'Bonuses'], ['support', 'Support and safety'], ['start', 'How to start'], ['verdict', 'Our verdict'], ['faq', 'Questions']];
+const money = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
+const facts: [string, string][] = [['Company', b.entity], ['Founded', b.founded ?? 'Not confirmed'], ['Minimum deposit', money(b.minDeposit)], ['Minimum trade', b.minTrade ? money(b.minTrade) : 'Not confirmed'], ['Highest payout', b.payoutNote], ['Expiry times', b.expiry ?? 'Not confirmed'],
+  ['Assets', `About ${b.assets}`], ['Fees', b.feesNote], ['Platforms', b.platforms], ['Demo account', b.demo ? 'Yes' : 'No'], ['Copy trading', b.copy ? 'Yes' : 'Not reported'], ['Deposit bonus', b.bonus ? 'Yes, with conditions' : 'None found']];
+const row = (label: string, r: [number, number]) => ({ label, pay: `${r[0]}% to ${r[1]}%`, need: `${breakEven(r[1]).toFixed(1)}% to ${breakEven(r[0]).toFixed(1)}%` });
+const tests = [{ label: 'Advertised', pay: `${t.advertised}%`, need: `${breakEven(t.advertised).toFixed(1)}%` }, row('Busy hours', t.busy), row('Quiet hours', t.quiet)];
+---
+<Base title={`${b.name} review: is it safe, and what does it pay?`} description={`${b.name} review: licence, regulator alerts, accounts, payouts, withdrawals, bonuses and support, with sources.`} crumbs={[['Reviews', '/reviews/'], [b.name, `/reviews/${b.slug}/`]]}
+  schema={{ '@type': 'Article', headline: `${b.name} review`, about: { '@type': 'Organization', name: b.name }, author: { '@type': 'Organization', name: site.name }, dateModified: site.checked }}>
+  <div class="stick" id="stick"><div class="wrap"><Logo slug={b.slug} size={40} /><p><strong>{b.name}</strong><span class="small soft">From {money(b.minDeposit)}<span class="wide">. Your stake is at risk.</span></span></p><Visit b={b} /></div></div>
+  <div class="wrap">
+    <header class="page-head"><div class="rhead"><Logo slug={b.slug} size={76} /><h1>{b.name} review</h1></div><p class="lede">{b.summary}</p><p class="small soft" style="margin-top:var(--s3)">Updated {site.checkedLabel}</p></header>
+    <section class="glance" aria-label={`${b.name} at a glance`}>
+      <dl><div><dt>Minimum deposit</dt><dd>{money(b.minDeposit)}</dd></div><div><dt>Payout up to</dt><dd>{b.payout}%</dd></div><div><dt>Expiry times</dt><dd>{b.expiry}</dd></div><div><dt>Demo account</dt><dd>{b.demo ? 'Yes' : 'No'}</dd></div>
+        <div class="w"><dt>Licence</dt><dd>{b.regulationShort}</dd></div><div class="w"><dt>Regulator alerts</dt><dd>{b.warningCount > 0 ? <a class="flag" href="#alerts">{b.warningCount} found</a> : 'None found'}</dd></div><div class="w"><dt>Platforms</dt><dd>{b.platforms}</dd></div><div class="w"><dt>Payment methods</dt><dd>{d.methods}</dd></div></dl>
+      <div class="go"><Visit b={b} /><p class="small soft">{b.isAffiliate ? 'Paid link: we may earn a commission. ' : ''}Your whole stake is at risk on every trade.</p></div>
+    </section>
+    <div class="review">
+      <article>
+        <div class="sides" id="pros"><div class="up"><h2 class="h-small">Pros</h2><ul>{b.strengths.map((x) => <li>{x}</li>)}</ul></div><div class="down"><h2 class="h-small">Cons</h2><ul>{b.drawbacks.map((x) => <li>{x}</li>)}</ul></div></div>
+        {x.shots.length > 0 && <section class="screens" id="screens"><h2>What {b.name} looks like</h2>
+          <div class:list={['shots', { wide: x.shots[0].w > x.shots[0].h }]}>{x.shots.map((s) => <figure><a href={`/shots/${b.slug}-${s.n}.webp`} class="shot"><img src={`/shots/${b.slug}-${s.n}.webp`} width={s.w} height={s.h} alt={s.alt} loading="lazy" /></a><figcaption>{s.note}</figcaption></figure>)}</div>
+          <p class="small soft">Images published by the broker, taken from <a href={x.shotSource!.url} rel="nofollow noopener">{x.shotSource!.label}</a>. Balances and profits in them are examples. Any claim in a picture is the broker's, not ours.</p></section>}
+        <div class="prose" style="margin-top:var(--s6)">
+          <h2 id="company">Who runs {b.name}, and is it licensed?</h2>{b.regulation.map((p) => <p>{p}</p>)}{x.company?.map((p) => <p>{p}</p>)}<Shot slug={b.slug} at="company" />
+          <h2 id="alerts">Regulator alerts</h2>
+          {b.warnings.length > 0
+            ? <ul>{b.warnings.map((w) => <li><strong>{w.authority}{w.date && `, ${w.date}`}.</strong> {w.note} <a href={w.source.url} rel="nofollow noopener">{w.source.label}</a>{!w.primary && <span class="soft"> (we did not open the original notice)</span>}</li>)}</ul>
+            : <p>We found no alert naming {b.name} in the sources we searched. That is not the same as approval, and lists change, so check your own regulator too.</p>}
+          {b.warnings.length > 0 && <p class="soft">An alert usually means the firm is not authorised in that country. It is not a finding of fraud.</p>}
+          <h2 id="accounts">Accounts</h2>{d.accounts.map((p) => <p>{p}</p>)}{x.accounts?.map((p) => <p>{p}</p>)}
+          {d.tiers && <table><thead><tr><th scope="col">Account</th><th scope="col">Deposit</th><th scope="col">What you get</th></tr></thead><tbody>{d.tiers.map(([n, m, g]) => <tr><td><strong>{n}</strong></td><td>{m}</td><td>{g}</td></tr>)}</tbody></table>}
+          <h2 id="markets">Markets</h2>{d.markets.map((p) => <p>{p}</p>)}{x.markets?.map((p) => <p>{p}</p>)}
+          <h2 id="contracts">Contract types</h2><p>{x.contracts.length === 1 ? `${b.name} keeps it to one type of trade.` : `These are the main ways to trade options at ${b.name}.`}</p><dl class="defs">{x.contracts.map(([n, h]) => <div><dt>{n}</dt><dd>{h}</dd></div>)}</dl><Shot slug={b.slug} at="contracts" />
+          <h2 id="payouts">Payouts</h2>{d.payouts.map((p) => <p>{p}</p>)}
+          <table><caption>EUR/USD payout and the win rate you need</caption><thead><tr><th scope="col">When</th><th scope="col">Payout</th><th scope="col">Wins to break even</th></tr></thead><tbody>{tests.map((r) => <tr><td>{r.label}</td><td>{r.pay}</td><td>{r.need}</td></tr>)}</tbody></table>
+          {x.other && <table><caption>Payouts on other assets</caption><thead><tr><th scope="col">Asset</th><th scope="col">Busy hours</th><th scope="col">Quiet hours</th></tr></thead><tbody>{x.other.map(([a, y, z]) => <tr><td>{a}</td><td>{y}</td><td>{z}</td></tr>)}</tbody></table>}
+          <p class="small soft">Payouts were tested and published by <a href={b.sources[0].url} rel="nofollow noopener">BinaryOptions.net</a>. We worked out the win rates.</p>
+          <h2 id="expiry">Expiry times</h2>{d.expiry.map((p) => <p>{p}</p>)}
+          <h2 id="platform">Platform</h2>{d.platform.map((p) => <p>{p}</p>)}{x.platform?.map((p) => <p>{p}</p>)}<Shot slug={b.slug} at="platform" />
+          <h2 id="features">Extra tools</h2><table class="feat"><thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Is it useful?</th></tr></thead><tbody>{x.features.map(([n, w, k]) => <tr><td><strong>{n}</strong></td><td>{w}</td><td>{k}</td></tr>)}</tbody></table><Shot slug={b.slug} at="features" />
+          <h2 id="payments">Deposits and withdrawals</h2>{d.payments.map((p) => <p>{p}</p>)}{x.payments?.map((p) => <p>{p}</p>)}<p><strong>Methods:</strong> {d.methods}.</p><Shot slug={b.slug} at="payments" />
+          <h2 id="bonuses">Bonuses</h2>{d.bonuses.map((p) => <p>{p}</p>)}<Shot slug={b.slug} at="bonuses" />
+          <h2 id="support">Support and safety</h2>{d.support.map((p) => <p>{p}</p>)}{x.support?.map((p) => <p>{p}</p>)}<Shot slug={b.slug} at="support" />
+          {x.replies && <><dl class="reply"><div><dt>First chat reply</dt><dd>{x.replies.chat}</dd></div><div><dt>First email reply</dt><dd>{x.replies.email}</dd></div><div><dt>Question solved</dt><dd>{x.replies.solved}</dd></div></dl><p class="small soft">Measured and published by <a href={b.sources[0].url} rel="nofollow noopener">BinaryOptions.net</a>.</p></>}
+          <h2 id="start">How to start with {b.name} carefully</h2>
+          <ol><li><strong>Check your country.</strong> Look for {b.name} on your own regulator's warning list{b.warningCount > 0 && <>, and read the <a href="#alerts">alerts above</a></>}.</li><li><strong>Use the demo first.</strong> Place at least 50 practice trades and write down each result. Compare your win rate with the payout table.</li><li><strong>Deposit the minimum.</strong> That is {money(b.minDeposit)}. {b.bonus ? 'Decline the bonus, so no turnover rule can hold your money.' : 'There is no bonus to worry about.'}</li><li><strong>Verify your identity at once.</strong> Do not wait until you want to withdraw.</li><li><strong>Test a withdrawal early.</strong> Do it before you add more money, and keep a record of the date and amount.</li></ol>
+        </div>
+        <section class="verdict" id="verdict"><h2>Should you trade with {b.name}?</h2>{d.verdict.map((p) => <p>{p}</p>)}<div class="fit"><div><h3 class="h-small">It may suit you if</h3><ul>{x.good.map((g) => <li>{g}</li>)}</ul></div><div><h3 class="h-small">Look elsewhere if</h3><ul>{x.bad.map((g) => <li>{g}</li>)}</ul></div></div><p><strong>Avoid it if:</strong> {b.avoidIf.charAt(0).toLowerCase() + b.avoidIf.slice(1)}</p><Visit b={b} /></section>
+        <section class="prose" id="faq"><h2>Questions about {b.name}</h2>{d.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</section>
+        <h2 style="margin:var(--s6) 0 var(--s3)">All the details</h2>
+        <table><tbody>{facts.map(([k, v]) => <tr><th scope="row" style="width:32%">{k}</th><td>{v}</td></tr>)}</tbody></table>
+        <h2 style="margin:var(--s6) 0 var(--s3)">Sources</h2>
+        <p class="soft">Checked {site.checkedLabel}. We have not tested {b.name} with a real-money account, and broker terms can change without notice.</p>
+        <ul>{b.sources.map((s) => <li><a href={s.url} rel="nofollow noopener">{s.label}</a></li>)}</ul>
+      </article>
+      <aside class="side"><nav aria-label="On this page"><h2 class="h-small">On this page</h2><ul class="toc">{toc.map(([id, l]) => <li><a href={`#${id}`}>{l}</a></li>)}</ul></nav></aside>
+    </div>
+    <section style="padding-bottom:var(--s7)"><h2 style="margin-bottom:var(--s3)">Compare {b.name} with another broker</h2>
+      <ul class="links">{others.map((o) => <li><a href={`/compare/?b=${b.slug},${o.slug}`}><strong>{b.name} or {o.name}</strong><span>{o.name} suits: {o.bestFor.charAt(0).toLowerCase() + o.bestFor.slice(1)}</span></a></li>)}</ul></section>
+  </div>
+  <dialog id="zoom" aria-label="Screenshot"><button type="button" class="btn" id="zoom-x">Close</button><img alt="" /></dialog>
+</Base>
+<script>
+  // Open screenshots in place. Without JavaScript the links open the image file.
+  const zoom = document.getElementById('zoom') as HTMLDialogElement, big = zoom.querySelector('img')!;
+  document.querySelectorAll<HTMLAnchorElement>('.shot').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); big.src = a.href; big.alt = a.querySelector('img')!.alt; zoom.showModal(); }));
+  zoom.addEventListener('click', (e) => { if (e.target !== big) zoom.close(); });
+
+  // Keep the visit button in reach once the one at the top has scrolled away, and hide it beside the verdict button.
+  const bar = document.getElementById('stick')!, seen = new Map<Element, boolean>(), top = document.querySelector('.glance')!;
+  const io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target, e.isIntersecting)); bar.classList.toggle('on', top.getBoundingClientRect().bottom < 0 && ![...seen.values()].some(Boolean)); });
+  [top, document.getElementById('verdict')!, document.querySelector('.site-foot')!].forEach((e) => io.observe(e));
+</script>

@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro'; import { brokers, breakEven } from '../data/brokers';
+const labels = ['Regulation', 'Regulator alerts', 'Minimum deposit', 'Payout', 'EUR/USD payout in quiet hours', 'Win rate to break even', 'Expiries', 'Fees', 'Platforms', 'Demo account', 'Copy trading', 'Best for', 'Avoid if'];
+const data = brokers.map((b) => ({ s: b.slug, n: b.name, rows: [
+  b.regulationShort, b.warningCount ? `${b.warningCount} found` : 'None found', `$${b.minDeposit}`,
+  b.payout ? `Up to ${b.payout}%` : 'Varies', `${b.d.test.quiet.join('% to ')}%, tested by BinaryOptions.net`, b.payout ? `${breakEven(b.payout).toFixed(1)}% at the highest payout` : 'Depends on the payout shown',
+  b.expiry ?? 'Not confirmed', b.feesNote, b.platforms, b.demo ? 'Yes' : 'No', b.copy ? 'Yes' : 'Not reported', b.bestFor, b.avoidIf,
+] }));
+---
+<Base title="Compare binary options brokers side by side" description="Put two to four binary options brokers side by side: licence, alerts, payout, break-even win rate, fees and platforms." crumbs={[['Brokers', '/brokers/'], ['Compare', '/compare/']]}>
+  <div class="wrap" style="padding-bottom:var(--s7)">
+    <header class="page-head"><h1>Compare brokers</h1><p class="lede">Choose two to four. The address updates as you go, so you can save or share it.</p></header>
+    <form class="filters" id="pick">{[0, 1, 2, 3].map((i) => <div class="field"><label for={`c${i}`}>Broker {i + 1}</label><select id={`c${i}`}><option value="">{i < 2 ? 'Choose a broker' : 'None'}</option>{brokers.map((b) => <option value={b.slug}>{b.name}</option>)}</select></div>)}</form>
+    <div class="scroll" tabindex="0" role="region" aria-label="Broker comparison"><table class="cmp" id="table"></table></div>
+    <noscript><p>This comparison needs JavaScript. You can still <a href="/brokers/">see every broker in one list</a>.</p></noscript>
+  </div>
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify({ data, labels })} />
+</Base>
+<script>
+  const { data, labels } = JSON.parse(document.getElementById('data')!.textContent!);
+  const sel = [0, 1, 2, 3].map((i) => document.getElementById('c' + i) as HTMLSelectElement), table = document.getElementById('table')!;
+  const known = new Set(data.map((d: any) => d.s));
+  let init = [...new Set((new URLSearchParams(location.search).get('b') ?? '').split(',').filter((x) => known.has(x)))].slice(0, 4);
+  if (init.length < 2) init = [data[0].s, data[1].s];
+  sel.forEach((s, i) => (s.value = init[i] ?? ''));
+  const cell = (tag: string, text: string, scope?: string) => { const e = document.createElement(tag); e.textContent = text; if (scope) e.setAttribute('scope', scope); return e; };
+  const link = (text: string, href: string, cls: string) => { const a = document.createElement('a'); a.textContent = text; a.href = href; a.className = cls; return a; };
+  function render(push = false) {
+    const ids = [...new Set(sel.map((s) => s.value).filter(Boolean))], list = ids.map((i) => data.find((d: any) => d.s === i));
+    sel.forEach((s) => [...s.options].forEach((o) => (o.disabled = !!o.value && o.value !== s.value && ids.includes(o.value))));
+    const head = document.createElement('thead'), hr = head.insertRow(), body = document.createElement('tbody');
+    hr.append(document.createElement('td')); list.forEach((d) => { const th = cell('th', d.n, 'col'), im = new Image(44, 44); im.src = `/logos/${d.s}.webp`; im.alt = ''; im.className = 'blogo'; th.prepend(im); hr.append(th); });
+    labels.forEach((l: string, r: number) => {
+      const tr = body.insertRow(); tr.append(cell('th', l, 'row'));
+      list.forEach((d) => { const td = cell('td', d.rows[r]); if (r === 1 && d.rows[r] !== 'None found') td.className = 'flag'; tr.append(td); });
+    });
+    // Visit and review buttons sit right under the names, so nobody has to scroll for them.
+    const foot = head.insertRow(); foot.append(document.createElement('td'));
+    list.forEach((d) => {
+      const td = foot.insertCell(), box = document.createElement('div'); box.className = 'actions';
+      const v = link(`Visit ${d.n}`, `/go/${d.s}`, 'btn btn-main btn-visit'); v.rel = 'sponsored nofollow noopener'; v.target = '_blank';
+      box.append(v, link('Read review', `/reviews/${d.s}/`, 'btn btn-quiet')); td.append(box);
+    });
+    table.replaceChildren(head, body);
+    if (push) history.replaceState(null, '', '?b=' + ids.join(','));
+    document.dispatchEvent(new Event('sv:render'));
+  }
+  sel.forEach((s) => s.addEventListener('change', () => render(true))); render();
+</script>

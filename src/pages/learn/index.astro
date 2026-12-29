@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro'; import { getCollection } from 'astro:content';
+const plans = (await getCollection('strategies')).sort((a, b) => a.data.order - b.data.order);
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Binary options guides" description="Plain guides to binary options: break-even maths, broker checks, where they are banned, bonuses and stake size." crumbs={[['Learn', '/learn/']]}>
+  <div class="wrap" style="padding-bottom:var(--s7)"><header class="page-head"><h1>Guides</h1><p class="lede">Seven short reads. New to this? Start with the six steps.</p></header>
+    <ul class="links" style="max-width:52rem"><li><a href="/learn/how-to-trade-in-6-steps/"><strong>How to trade in 6 steps</strong><span>From checking the law to your first withdrawal</span></a></li>{guides.map((g) => <li><a href={`/learn/${g.id}/`}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}</ul>
+    <section class="gap-top"><div class="head"><div><h2>Strategies</h2><p>What each method asks of you, example rules to test and the conditions where it fails.</p></div><a class="btn" href="/learn/strategies/">About strategies</a></div>
+      <ul class="links" style="max-width:52rem">{plans.map((g) => <li><a href={`/learn/strategies/${g.id}/`}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}</ul></section></div>
+</Base>

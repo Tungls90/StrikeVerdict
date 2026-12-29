@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro'; import { brokers } from '../../data/brokers'; import { EXPIRIES } from '../../scripts/journal-core';
+---
+<Base title="Trade journal" description="A free binary options trade journal. Record each trade and see your win rate beside the rate you need to break even." crumbs={[['Tools', '/tools/'], ['Trade journal', '/tools/journal/']]}>
+  <div class="wrap jr" style="padding-bottom:var(--s7)">
+    <header class="page-head"><h1>Trade journal</h1><p class="lede">Record each trade and see whether you win often enough to break even. Your trades stay in this browser, and we never see them.</p></header>
+    <noscript><p class="msg bad">The journal needs JavaScript to work.</p></noscript>
+    <div class="jbar"><div class="tags" role="group" aria-label="Account type"><button class="chip" type="button" data-acc="demo" aria-pressed="true">Demo trades</button><button class="chip" type="button" data-acc="real" aria-pressed="false">Real trades</button></div>
+      <p class="msg" id="j-eg" hidden>Made-up trades, to show how the journal works. Nothing here is saved. <button class="linkish" type="button" id="j-egx">Close the example</button></p></div>
+    <p class="msg" id="j-msg" role="status" hidden></p>
+    <div class="jgrid">
+      <form class="form jform" id="j-form" novalidate><h2 class="h-small">Add a trade</h2>
+        <div class="two"><div class="field"><label for="j-date">Date</label><input id="j-date" name="date" type="date" required /></div>
+          <div class="field"><label for="j-broker">Broker</label><input id="j-broker" name="broker" list="j-brokers" maxlength="60" autocomplete="off" required /><datalist id="j-brokers">{brokers.map((b) => <option value={b.name} />)}</datalist></div>
+          <div class="field"><label for="j-asset">Asset</label><input id="j-asset" name="asset" maxlength="60" placeholder="EUR/USD" autocomplete="off" required /></div>
+          <div class="field"><label for="j-expiry">Trade length</label><select id="j-expiry" name="expiry">{EXPIRIES.map((e, i) => <option selected={i === 1}>{e}</option>)}</select></div>
+          <div class="field"><label for="j-stake">Stake ($)</label><input id="j-stake" name="stake" type="number" inputmode="decimal" min="0.01" max="1000000" step="any" required /></div>
+          <div class="field"><label for="j-payout">Payout (%)</label><input id="j-payout" name="payout" type="number" inputmode="decimal" min="0.1" max="1000" step="any" required /></div></div>
+        <fieldset class="field"><legend>Result</legend><div class="jres">{[['win', 'Won'], ['loss', 'Lost'], ['tie', 'Refunded']].map(([v, l]) => <label><input type="radio" name="result" value={v} required /> {l}</label>)}</div></fieldset>
+        <div class="field"><label for="j-note">Strategy or reason (optional)</label><input id="j-note" name="note" maxlength="300" autocomplete="off" /></div>
+        <p class="msg bad" id="j-err" role="alert" hidden></p><div><button class="btn btn-main">Add trade</button></div></form>
+      <div>
+        <div class="result" id="j-empty"><h2 class="h-small" id="j-et">No demo trades yet</h2><p class="soft" style="margin:.5rem 0 var(--s3)">Add your first trade, or look at an example to see what you get.</p><button class="btn" type="button" id="j-egb">Show an example</button></div>
+        <div id="j-out" hidden>
+          <div class="result" role="status"><p class="soft">Your win rate</p><p class="big" id="j-rate"></p>
+            <div class="jscale" aria-hidden="true"><i class="rng" id="j-rng"></i><i class="me" id="j-me"></i><i class="need" id="j-need"></i></div>
+            <div class="jkey small soft" aria-hidden="true"><span><i class="me"></i>You</span><span><i class="need"></i>Break-even</span><span><i class="rng"></i>Likely range</span></div>
+            <p id="j-say" style="margin-top:var(--s3)"></p></div>
+          <dl class="reply jnums"><div><dt>Total result</dt><dd id="j-net"></dd></div><div><dt>Trades</dt><dd id="j-n"></dd></div><div><dt>Most losses in a row</dt><dd id="j-worst"></dd></div></dl>
+          <p class="msg bad" id="j-chase" hidden></p>
+          <figure class="jfig"><h2 class="h-small">Result over time</h2><svg id="j-svg" viewBox="0 0 600 200" preserveAspectRatio="none" role="img"></svg><figcaption class="soft small" id="j-cap"></figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div id="j-more" hidden>
+      <section class="gap-top"><div class="head"><h2>Where you win and lose</h2><div class="tags" role="group" aria-label="Group by">{[['broker', 'Broker'], ['asset', 'Asset'], ['expiry', 'Trade length']].map(([v, l], i) => <button class="chip" type="button" data-by={v} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}</div></div>
+        <div class="scroll"><table class="jt"><thead><tr><th scope="col" id="j-gh">Broker</th><th scope="col">Trades</th><th scope="col">Win rate</th><th scope="col">Break-even</th><th scope="col">Result</th></tr></thead><tbody id="j-groups"></tbody></table></div></section>
+      <section class="gap-top"><h2 style="margin-bottom:var(--s3)">All trades</h2>
+        <div class="scroll" tabindex="0" role="region" aria-label="All trades"><table class="jt"><thead><tr><th scope="col">Date</th><th scope="col">Broker</th><th scope="col">Asset</th><th scope="col">Length</th><th scope="col">Stake</th><th scope="col">Payout</th><th scope="col">Result</th><th scope="col">Note</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody id="j-rows"></tbody></table></div>
+        <p style="margin-top:var(--s3)"><button class="btn" type="button" id="j-all" hidden>Show all trades</button></p></section>
+    </div>
+    <section class="gap-top split" id="j-files"><div class="stack"><h2>Keep a copy</h2><p class="soft">Clearing your browser data deletes the journal, and it does not follow you to another device. Save a file now and then. It opens in Excel and Google Sheets.</p></div>
+      <div class="actions"><button class="btn" type="button" id="j-exp">Save as CSV</button><button class="btn" type="button" id="j-imp">Load a CSV</button><input type="file" id="j-file" accept=".csv,text/csv" hidden aria-label="CSV file" /><button class="btn btn-quiet" type="button" id="j-clear">Delete all trades</button></div></section>
+  </div>
+</Base>
+<script>import '../../scripts/journal';</script>

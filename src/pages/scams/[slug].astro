@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro'; import { scams, type Scam } from '../../data/scams'; import { site } from '../../data/site';
+export const getStaticPaths = () => scams.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+const { s } = Astro.props as { s: Scam }; const others = scams.filter((x) => x.slug !== s.slug).slice(0, 3);
+---
+<Base title={`${s.name} warning`} description={s.summary} crumbs={[['Scams', '/scams/'], [s.name, `/scams/${s.slug}/`]]} schema={{ '@type': 'Article', headline: `${s.name} warning`, datePublished: s.iso, dateModified: site.checked, author: { '@type': 'Organization', name: site.name } }}>
+  <div class="wrap" style="padding-bottom:var(--s7)">
+    <header class="page-head"><h1>{s.name}: {s.basis === 'court' ? 'what the court ordered' : 'why reviewers say avoid it'}</h1><p class="lede">{s.summary}</p><p class="small soft" style="margin-top:var(--s3)">{s.basis === 'court' ? 'Announced' : 'Reported'} {s.date}{s.also && `. Also known as ${s.also}`}</p></header>
+    <article class="prose"><h2 style="margin-top:0">What was found</h2><ul>{s.findings.map((f) => <li>{f}</li>)}</ul>
+      <p class="soft">{s.basis === 'court' ? 'We read this in the official announcement: ' : 'These findings come from another publication. We have not tested the service ourselves, and we found no court ruling against it: '}<a href={s.source.url} rel="nofollow noopener">{s.source.label}</a>.</p>
+      <h2>What to learn from it</h2>{s.lesson.map((l) => <p>{l}</p>)}
+      <h2>Did you pay them?</h2><p>Stop sending money, save your messages and receipts, and call your bank today. <a href="/scams/#victim">Follow the six steps</a>.</p>
+      <p class="soft small">Do you represent this company and think something is wrong? <a href="/about/">Send us a source we can check</a>.</p></article>
+    <h2 style="margin:var(--s6) 0 var(--s3)">More warnings</h2><ul class="links" style="max-width:52rem">{others.map((o) => <li><a href={`/scams/${o.slug}/`}><strong>{o.name}</strong><span>{o.summary}</span></a></li>)}</ul>
+  </div>
+</Base>

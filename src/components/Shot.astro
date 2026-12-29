@@ -1,0 +1,8 @@
+---
+import { figures, type Figure } from '../data/figures';
+interface Props { slug: string; at: Figure['at'] }
+const { slug, at } = Astro.props; const list = (figures[slug] ?? []).filter((f) => f.at === at);
+---
+{list.map((f) => <figure class:list={['pic', { tall: f.h > f.w, small: f.w < 700 && f.w > f.h }]}>
+  <a href={`/shots/${slug}-${f.n}.webp`} class="shot"><img src={`/shots/${slug}-${f.n}.webp`} width={f.w} height={f.h} alt={f.alt} loading="lazy" /></a>
+  <figcaption>{f.note} <span class="from">Image: <a href={f.from[1]} rel="nofollow noopener">{f.from[0]}</a></span></figcaption></figure>)}

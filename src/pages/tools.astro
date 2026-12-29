@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Binary options calculators" description="Free binary options calculators: break-even win rate, profit and loss over many trades, stake size and losing streaks." crumbs={[['Tools', '/tools/']]}>
+  <div class="wrap" style="padding-bottom:var(--s7)">
+    <header class="page-head"><h1>Tools</h1><p class="lede">Put in your broker's payout and your own win rate. Use results from at least 100 demo trades, because a short lucky run tells you nothing.</p></header>
+    <section class="tool" id="journal"><div><h2>Trade journal</h2><p class="soft" style="margin-top:.6rem">Record your trades and see your win rate beside the rate you need. Your trades stay in your browser.</p></div><div><a class="btn btn-main" href="/tools/journal/">Open the trade journal</a></div></section>
+    <section class="tool" id="break-even"><div><h2>Break-even win rate</h2><p class="soft" style="margin-top:.6rem">The share of trades you must win before you make a cent.</p>
+      <form class="form"><div class="field"><label for="a1">Payout on a winning trade (%)</label><input id="a1" type="number" inputmode="decimal" step="any" min="1" max="500" value="82" /></div></form></div>
+      <div class="result" role="status"><p class="big" id="ao"></p><p id="at" style="margin-top:.75rem"></p></div></section>
+    <section class="tool" id="outlook"><div><h2>Expected result</h2><p class="soft" style="margin-top:.6rem">What your numbers add up to on average.</p>
+      <form class="form"><div class="two"><div class="field"><label for="b1">Stake per trade ($)</label><input id="b1" type="number" inputmode="decimal" step="any" min="0.01" value="10" /></div><div class="field"><label for="b2">Number of trades</label><input id="b2" type="number" inputmode="numeric" min="1" value="100" /></div><div class="field"><label for="b3">Payout (%)</label><input id="b3" type="number" inputmode="decimal" step="any" min="1" max="500" value="82" /></div><div class="field"><label for="b4">Win rate (%)</label><input id="b4" type="number" inputmode="decimal" step="any" min="0" max="100" value="52" /></div></div></form></div>
+      <div class="result" role="status"><p class="big" id="bo"></p><p id="bt" style="margin-top:.75rem"></p></div></section>
+    <section class="tool" id="streaks"><div><h2>Losing streak and stake size</h2><p class="soft" style="margin-top:.6rem">How likely a run of losses is, and what it does to your balance.</p>
+      <form class="form"><div class="two"><div class="field"><label for="c1">Balance ($)</label><input id="c1" type="number" inputmode="decimal" step="any" min="1" value="200" /></div><div class="field"><label for="c2">Stake (% of balance)</label><input id="c2" type="number" inputmode="decimal" step="any" min="0.1" max="100" value="5" /></div><div class="field"><label for="c3">Win rate (%)</label><input id="c3" type="number" inputmode="decimal" step="any" min="0" max="100" value="52" /></div><div class="field"><label for="c4">Losses in a row</label><input id="c4" type="number" inputmode="numeric" min="1" max="50" value="6" /></div></div></form></div>
+      <div class="result" role="status"><p class="big" id="co"></p><p id="ct" style="margin-top:.75rem"></p></div></section>
+    <p class="soft small">These tools use simple averages and assume every trade is independent. They cannot predict your results.</p>
+  </div>
+</Base>
+<script>
+  const el = (i: string) => document.getElementById(i)!, usd = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const num = (i: string) => { const e = el(i) as HTMLInputElement, ok = e.value !== '' && e.checkValidity(); e.setAttribute('aria-invalid', String(!ok)); return ok ? +e.value : NaN; };
+  const bad = (o: string, t: string) => { el(o).textContent = 'Check the numbers'; el(t).textContent = 'Fill in every field with a value above zero. Win rates go from 0 to 100.'; };
+  function run() {
+    const p = num('a1'); if (isNaN(p)) bad('ao', 'at'); else { const be = 10000 / (100 + p); el('ao').textContent = be.toFixed(1) + '%'; el('at').textContent = `At a ${p}% payout, winning half your trades ${p < 100 ? `loses ${usd((100 - p) / 2)} per $100 staked` : 'breaks even or better'} on average.`; }
+    const [s, n, y, w] = ['b1', 'b2', 'b3', 'b4'].map(num); if ([s, n, y, w].some(isNaN)) bad('bo', 'bt'); else { const r = s * n * ((w / 100) * (y / 100) - (1 - w / 100)); el('bo').textContent = usd(r); el('bt').textContent = `On average, after staking ${usd(s * n)} in total. You need a ${(10000 / (100 + y)).toFixed(1)}% win rate to break even.`; }
+    const [b, k, v, l] = ['c1', 'c2', 'c3', 'c4'].map(num); if ([b, k, v, l].some(isNaN)) bad('co', 'ct');
+    else {
+      const q = 1 - v / 100, L = Math.round(l), d = Array(L + 1).fill(0); d[0] = 1; // d[i]: chance of being on a run of i losses; d[L]: the run has happened
+      for (let t = 0; t < 100; t++) { const nx = Array(L + 1).fill(0); nx[L] = d[L]; for (let i = 0; i < L; i++) { nx[0] += d[i] * (1 - q); nx[i + 1] += d[i] * q; } for (let i = 0; i <= L; i++) d[i] = nx[i]; }
+      const left = b * (1 - k / 100) ** L; el('co').textContent = usd(left); el('ct').textContent = `Left after ${L} losses in a row, a drop of ${(100 * (1 - left / b)).toFixed(0)}%. The chance of a run that long within 100 trades is about ${Math.round(d[L] * 100)}%.`;
+    }
+  }
+  document.querySelectorAll('.tool form').forEach((f) => { f.addEventListener('input', run); f.addEventListener('submit', (e) => e.preventDefault()); }); run();
+</script>

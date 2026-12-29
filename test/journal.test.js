@@ -1,0 +1,10 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict';const c=await import('../src/scripts/journal-core.ts');const t = (n, o, x) => test(n, () => assert.ok(o, JSON.stringify(x)));
+const b={account:'demo',date:'2026-12-01',broker:'A',asset:'EUR/USD',expiry:'1 to 5 minutes',stake:'10',payout:'80',result:'win',note:''},m=(o)=>c.parse({...b,...o});
+for(const[k,v]of[['date','2026-02-30'],['date',''],['stake','0'],['stake',''],['stake','abc'],['payout','-1'],['payout','1001'],['result','x'],['account','constructor'],['expiry','x'],['broker',' ']])t('reject '+k+' '+v,m({[k]:v})===null);
+const l=[m({}),m({result:'loss'}),m({result:'loss',stake:20}),m({result:'tie'}),m({result:'win'})],s=c.stats(l);
+t('net',Math.abs(s.net-(8-10-20+8))<1e-9,s.net);t('rate ignores ties',s.n===4&&s.rate===.5);t('need',Math.abs(s.need-1/1.8)<1e-9);t('worst run 2',s.worst===2);t('raised 1 of 2',s.raised===1&&s.losses===2,s);
+const mk=(w,n)=>Array.from({length:n},(_,i)=>m({result:i<w?'win':'loss'}));t('wilson 50/100',Math.abs(c.stats(mk(50,100)).low-.4038)<.001&&Math.abs(c.stats(mk(50,100)).high-.5962)<.001);
+t('unclear',c.stats(mk(56,100)).state==='unclear');t('ahead',c.stats(mk(70,100)).state==='ahead');t('behind',c.stats(mk(40,100)).state==='behind');t('empty',c.stats([]).state==='none'&&c.stats([m({result:'tie'})]).state==='none');
+const hard=[m({note:'=SUM(A1), "q"\nline'}),m({note:"'=x"}),m({asset:'-gold',note:'Việt'})],back=c.fromCsv(c.toCsv(hard));t('csv round trip',JSON.stringify(back.trades)===JSON.stringify(hard)&&back.skipped===0,back);t('formula is quoted',c.toCsv(hard).includes("'=SUM"));
+t('bad file',c.fromCsv('a,b\n1,2')===null&&c.fromCsv('')===null);const r=c.fromCsv('account,date,broker,asset,expiry,stake,payout,result\ndemo,2026-12-01,A,Gold,Over 1 hour,5,80,Win\ndemo,bad,A,Gold,Over 1 hour,5,80,win\n');t('partial file',r.trades.length===1&&r.skipped===1,r);
+t('groups merge case',c.groups([m({}),m({broker:'a'})],'broker').length===1);

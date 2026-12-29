@@ -1,0 +1,38 @@
+---
+import { byRule as brokers } from '../data/brokers'; import Logo from './Logo.astro'; import Visit from './Visit.astro';
+/* Each answer names a test in src/scripts/quiz.ts. Commission is never part of the result. */
+const steps = [
+  { id: 'budget', q: 'How much do you want to start with?', a: [['5', '$5 or less'], ['10', 'About $10'], ['100', '$100 or more']] },
+  { id: 'length', q: 'How long should a trade last?', a: [['short', 'A few seconds'], ['mid', 'A few minutes'], ['long', 'A day or more']] },
+  { id: 'need', q: 'What matters most to you?', a: [['licence', 'A licensed broker'], ['nofee', 'No withdrawal fee'], ['copy', 'Copy trading'], ['mt', 'MetaTrader'], ['pay', 'A high advertised payout']] },
+];
+const data = brokers.map((b) => ({
+  s: b.slug, dep: b.minDeposit, exp: b.expiry, lic: b.regulationShort, plat: b.platforms,
+  short: /^\d+ seconds/.test(b.expiry ?? '') && parseInt(b.expiry!) < 30, long: b.longExpiry,
+  // IQ Option's licence covers its EU company only, which does not sell binary options, so it does not count here.
+  licence: b.hasLicence && b.slug !== 'iq-option', nofee: b.fees === 'none', copy: b.copy, mt: b.mt, pay: (b.payout ?? 0) >= 95, top: b.payout, n: b.name,
+}));
+---
+<section class="section wrap" id="quiz" aria-labelledby="quiz-h" hidden>
+  <div class="quiz">
+    <div class="quiz-side"><h2 id="quiz-h">Which broker fits you?</h2><p id="quiz-n" role="status">Answer three questions. Brokers that do not fit fade out.</p>
+      <ul class="quiz-logos" aria-hidden="true">{brokers.map((b) => <li data-s={b.slug}><Logo slug={b.slug} size={52} /></li>)}</ul></div>
+    <div class="quiz-main">
+      {steps.map((s, i) => <div class="quiz-step" data-step={s.id} role="group" aria-labelledby={`q-${s.id}`} hidden={i > 0}>
+        <p class="soft">Question {i + 1} of {steps.length}</p><h3 id={`q-${s.id}`} tabindex="-1">{s.q}</h3>
+        <div class="quiz-opts">{s.a.map(([v, l]) => <button type="button" class="qopt" data-v={v}>{l}</button>)}</div>
+        {i > 0 && <button type="button" class="btn btn-quiet quiz-back">Back</button>}
+      </div>)}
+      <div class="quiz-step" data-step="result" role="group" aria-labelledby="quiz-r" hidden>
+        <h3 id="quiz-r" tabindex="-1"></h3>
+        {brokers.map((b) => <div class="qres" data-s={b.slug} hidden>
+          <div class="who"><Logo slug={b.slug} /><p><a href={`/reviews/${b.slug}/`}>{b.name}</a>{b.warningCount > 0 ? <a class="flag small" href={`/reviews/${b.slug}/#alerts`}>{b.warningCount} regulator {b.warningCount === 1 ? 'alert' : 'alerts'}</a> : <span class="small soft">No regulator alerts found</span>}</p></div>
+          <ul class="pc"></ul><Visit b={b} /></div>)}
+        <p id="quiz-also" hidden></p>
+        <p class="small soft">Your whole stake is at risk on every trade. We match your answers to broker facts, and commission plays no part.</p>
+        <button type="button" class="btn btn-quiet" id="quiz-again">Start again</button>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="quiz-data" is:inline set:html={JSON.stringify(data)} />
+</section>

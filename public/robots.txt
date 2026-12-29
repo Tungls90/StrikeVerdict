@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /go/
+Disallow: /admin/
+Disallow: /api/
+Sitemap: https://strikeverdict.com/sitemap-index.xml

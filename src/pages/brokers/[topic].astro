@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro'; import BrokerList from '../../components/BrokerList.astro';
+import { brokers } from '../../data/brokers'; import { topics, listFor, type Topic } from '../../data/topics'; import { site } from '../../data/site';
+export const getStaticPaths = () => topics.map((t) => ({ params: { topic: t.slug } }));
+const t = topics.find((x) => x.slug === Astro.params.topic) as Topic; const list = listFor(t), out = brokers.filter((b) => !list.includes(b));
+---
+<Base title={t.title} description={t.description} crumbs={[['Brokers', '/brokers/'], [t.label, `/brokers/${t.slug}/`]]} schema={{ '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }}>
+  <div class="wrap" style="padding-bottom:var(--s7)">
+    <header class="page-head"><h1>{t.title}</h1><p class="lede">{t.lede}</p><p class="small soft" style="margin-top:var(--s3)">{list.length} of {brokers.length} brokers fit. {t.order} Checked {site.checkedLabel}.</p></header>
+    <BrokerList list={list} />
+    <p class="small soft" style="margin-top:var(--s3)">Your whole stake is at risk on every trade. Some links may pay us a commission. <a href="/how-we-earn/">How we earn</a></p>
+    <section class="gap-top"><h2 style="margin-bottom:var(--s3)">Side by side</h2>
+      <table class="topic-t"><thead><tr><th scope="col">Broker</th><th scope="col">{t.col}</th></tr></thead><tbody>{list.map((b) => <tr><th scope="row"><a href={`/reviews/${b.slug}/`}>{b.name}</a></th><td>{t.fact(b)}</td></tr>)}</tbody></table>
+      {out.length > 0 && <p class="soft" style="margin-top:var(--s3)">Did not fit: {out.map((b) => b.name).join(', ')}.</p>}</section>
+    <section class="gap-top split"><h2>What to check first</h2><dl class="defs">{t.notes.map(([h, p]) => <div><dt>{h}</dt><dd>{p}</dd></div>)}</dl></section>
+    <section class="gap-top split"><h2>Questions</h2><div>{t.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+    <section class="gap-top"><h2 style="margin-bottom:var(--s3)">Find a broker another way</h2><ul class="tags">{topics.filter((x) => x !== t).map((x) => <li><a class="chip" href={`/brokers/${x.slug}/`}>{x.label}</a></li>)}</ul></section>
+  </div>
+</Base>

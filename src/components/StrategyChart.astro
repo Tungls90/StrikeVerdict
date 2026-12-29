@@ -1,0 +1,31 @@
+---
+/* One drawing per strategy. Prices are made up: straight legs between the turning points plus a little fixed noise. */
+interface Props { kind: 'ranges' | 'trend' | 'range' | 'breakout' | 'news' | 'short' | 'stakes'; caption: string; small?: boolean }
+const { kind, caption, small } = Astro.props; const W = 640, H = 260;
+type P = { turns: [number, number][]; noise: number; seed: number; entry: number; exit: number; levels?: number[]; at?: number; avg?: number };
+const plots: Record<string, P> = {
+  trend: { turns: [[0, 30], [12, 62], [19, 52], [33, 100], [41, 85], [54, 134], [63, 113], [80, 168]], noise: 5, seed: 7, entry: 65, exit: 76, avg: 14 },
+  range: { turns: [[0, 62], [6, 41], [18, 120], [30, 41], [42, 121], [54, 41], [66, 88], [80, 104]], noise: 5, seed: 5, entry: 54, exit: 67, levels: [40, 121] },
+  breakout: { turns: [[0, 50], [8, 74], [16, 44], [25, 76], [33, 50], [41, 77], [47, 118], [56, 84], [70, 134], [80, 148]], noise: 5, seed: 9, entry: 57, exit: 70, levels: [80] },
+  news: { turns: [[0, 72], [14, 78], [26, 70], [30, 74], [33, 146], [37, 40], [42, 118], [50, 100], [64, 134], [80, 150]], noise: 5, seed: 3, entry: 52, exit: 70, at: 30 },
+  short: { turns: [[0, 78], [80, 86]], noise: 34, seed: 12, entry: 26, exit: 54 },
+};
+const p = plots[kind]; let line = '', mean = '', x = (i: number) => 0, y = (v: number) => 0, v: number[] = [];
+if (p) {
+  let s = p.seed; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647; for (let i = 0; i < 9; i++) rnd();
+  v = Array.from({ length: 81 }, (_, i) => { const k = Math.max(1, p.turns.findIndex(([t]) => t >= i)), [a, b] = [p.turns[k - 1], p.turns[k]]; return a[1] + (b[1] - a[1]) * (i - a[0]) / (b[0] - a[0]) + (rnd() - .5) * p.noise; });
+  const all = [...v, ...(p.levels ?? [])], lo = Math.min(...all), hi = Math.max(...all); x = (i) => 10 + i * 7.75; y = (n) => 238 - (n - lo) / (hi - lo) * 216;
+  const path = (l: [number, number][]) => l.map(([i, n], k) => `${k ? 'L' : 'M'}${x(i).toFixed(1)} ${y(n).toFixed(1)}`).join('');
+  line = path(v.map((n, i) => [i, n])); if (p.avg) mean = path(v.flatMap((_, i) => i < p.avg! - 1 ? [] : [[i, v.slice(i - p.avg! + 1, i + 1).reduce((a, b) => a + b) / p.avg!] as [number, number]]));
+}
+const ranges: [string, number, number][] = [['50 trades', 42.3, 68.8], ['100 trades', 46.2, 65.3], ['300 trades', 50.3, 61.5], ['1,000 trades', 52.9, 59]], pos = (n: number) => (n - 40) / 32 * 100;
+const stakes = [10, 20, 40, 80, 160, 320, 640];
+---
+<figure class:list={['splot', { small }]}>
+  {p && <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={small ? undefined : caption} aria-hidden={small ? 'true' : undefined}>
+    {p.levels?.map((l) => <path class="sg" d={`M0 ${y(l)}H${W}`} />)}{p.at !== undefined && <path class="sg" d={`M${x(p.at)} 0V${H}`} />}{mean && <path class="sa" d={mean} />}
+    <path class="sl" d={line} /><circle class="se" cx={x(p.entry)} cy={y(v[p.entry])} r="9" /><rect class="se" x={x(p.exit) - 8} y={y(v[p.exit]) - 8} width="16" height="16" /></svg>}
+  {kind === 'ranges' && <div class="sr-c" role="img" aria-label={caption}>{ranges.map(([n, a, b]) => <div><span>{n}</span><div class="sr-t"><i style={`left:${pos(a)}%;width:${pos(b) - pos(a)}%`}></i><b style={`left:${pos(55.6)}%`}></b></div><span>{Math.round(a)}% to {Math.round(b)}%</span></div>)}</div>}
+  {kind === 'stakes' && <ol class="st-c" role="list">{stakes.map((n) => <li><span>${n}</span><i style={`height:${n / 640 * 100}%`}></i></li>)}</ol>}
+  {!small && <figcaption>{p && 'Made-up prices. '}{caption}</figcaption>}
+</figure>
