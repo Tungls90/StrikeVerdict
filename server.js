@@ -15,7 +15,8 @@ const token = process.env.ADMIN_TOKEN ?? '';
 if (token.length < 24) console.warn('ADMIN_TOKEN is missing or shorter than 24 characters, so the admin page is locked.');
 
 const pkg = dirname(createRequire(import.meta.url).resolve('@ip-location-db/dbip-country-mmdb/package.json'));
-const [v4, v6] = await Promise.all(['ipv4', 'ipv6'].map((v) => maxmind.open(join(pkg, `dbip-country-${v}.mmdb`))));
+// No top-level await in this file: Hostinger's launcher may load it with require(), which cannot wait for it.
+const [v4, v6] = ['ipv4', 'ipv6'].map((v) => new maxmind.Reader(readFileSync(join(pkg, `dbip-country-${v}.mmdb`))));
 const country = (ip) => (maxmind.validate(ip) ? (ip.includes(':') ? v6 : v4).get(ip)?.country_code ?? null : null);
 
 // The home folder survives deploys. The app's own folder does not.
