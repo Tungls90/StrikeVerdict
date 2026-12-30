@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import express from 'express';
 import compression from 'compression';
@@ -26,6 +26,16 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
     try { return [req.get('host'), site.host].includes(new URL(origin).host); } catch { return false; }
   };
 
+  /** The page of ours that a broker click came from, '' when the browser does not say, or null when the click should not be counted. */
+  const clickedOn = (req) => {
+    if (req.method !== 'GET' || /prefetch|preview/i.test(`${req.get('sec-purpose')} ${req.get('purpose')}`) || /bot|crawl|spider|slurp|preview|headless|curl|wget|python/i.test(req.get('user-agent') ?? 'bot')) return null;
+    if (!req.get('referer')) return req.get('sec-fetch-site') === 'same-origin' ? '' : null;
+    try {
+      const u = new URL(req.get('referer'));
+      return u.host === req.get('host') && /^\/[a-z0-9/-]*$/.test(u.pathname) && existsSync(join(dist, u.pathname, 'index.html')) ? u.pathname : null;
+    } catch { return null; }
+  };
+
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     const host = (req.get('host') ?? '').toLowerCase();
@@ -40,7 +50,11 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
 
   app.get('/go/:slug', (req, res) => {
     const link = Object.hasOwn(links, req.params.slug) ? links[req.params.slug] : null;
-    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).redirect(302, !link?.url ? '/brokers/' : blocked(req) ? '/restricted/' : new URL(link.url).href);
+    const open = !!link?.url && !blocked(req);
+    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }).redirect(302, !link?.url ? '/brokers/' : open ? new URL(link.url).href : '/restricted/');
+    // After the answer, so a slow or broken store never keeps a visitor waiting.
+    const page = open && store ? clickedOn(req) : null;
+    if (page !== null) try { store.click(req.params.slug, page, from(req) ?? ''); } catch (e) { console.error('A click was not counted.', e); }
   });
 
   const api = express.Router();
@@ -66,7 +80,7 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
     if (!store.add({ broker, site: where, kind: b.kind, body, ipHash: ipHash(req) }, MAX_REPORTS_PER_HOUR)) return res.status(429).json({ error: 'You have sent several reports already. Try again in an hour.' });
     res.status(201).json({ ok: true });
   });
-  api.get('/admin', (req, res) => (store ? res.json({ reports: store.list() }) : res.status(503).json({ error: 'The report store could not be opened. Check the runtime logs.' })));
+  api.get('/admin', (req, res) => (store ? res.json({ reports: store.list(), clicks: store.clicks(30) }) : res.status(503).json({ error: 'The report store could not be opened. Check the runtime logs.' })));
   api.post('/admin', (req, res) => {
     const { table, status, id } = req.body;
     if (table !== 'reports' || !['done', 'pending'].includes(status) || !Number.isSafeInteger(id)) return res.status(400).json({ error: 'Not a valid change.' });

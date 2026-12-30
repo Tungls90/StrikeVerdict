@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Moderation" description="Private page." noindex><div class="wrap section"><h1>Moderation</h1>
-  <form class="form" id="login" style="margin:var(--s4) 0"><div class="field"><label for="key">Admin key</label><input id="key" type="password" required autocomplete="current-password" /></div><div><button class="btn btn-main">Open queue</button></div></form>
-  <p class="msg" id="m" role="status" hidden></p><div id="q"></div></div></Base>
+<Base title="Admin" description="Private page." noindex><div class="wrap section"><h1>Admin</h1>
+  <form class="form" id="login" style="margin:var(--s4) 0"><div class="field"><label for="key">Admin key</label><input id="key" type="password" required autocomplete="current-password" /></div><div><button class="btn btn-main">Open</button></div></form>
+  <p class="msg" id="m" role="status" hidden></p><div class="stack" id="q" style="margin-top:var(--s5)"></div></div></Base>
 <script>
   // The key is held in memory only, so it is gone when the tab closes or reloads.
   const $ = (i: string) => document.getElementById(i)!, el = (t: string, s: string, c = '') => { const e = document.createElement(t); e.textContent = s; e.className = c; return e; };
@@ -15,9 +15,24 @@ import Base from '../layouts/Base.astro';
     acts.filter(([s]) => s !== r.status).forEach(([s, l]) => { const x = el('button', l, 'btn'); x.addEventListener('click', async () => { try { await api({ method: 'POST', body: JSON.stringify({ table, id: r.id, status: s }) }); await load(); } catch (e: any) { say(e.message); } }); box.append(x); });
     a.append(el('h3', head), el('p', `${r.status}, ${new Date(r.created_at).toLocaleString('en-GB')}`, 'small soft'), b, box); return a;
   };
+  const names = new Intl.DisplayNames(['en'], { type: 'region' }), place = (c: string) => { try { return c ? names.of(c)! : 'Unknown'; } catch { return c; } };
+  const table = (caption: string, heads: string[], rows: string[][]) => {
+    const t = el('table', ''), hr = el('tr', ''), h = el('thead', ''), b = el('tbody', '');
+    heads.forEach((x) => { const th = el('th', x); th.setAttribute('scope', 'col'); hr.append(th); }); h.append(hr);
+    rows.forEach((r) => { const tr = el('tr', ''); tr.append(...r.map((c) => el('td', c))); b.append(tr); });
+    t.append(el('caption', caption), h, b); return t;
+  };
+  const clicks = (c: any) => {
+    const total = c.brokers.reduce((s: number, r: any) => s + r.n, 0), head = el('h2', `Broker clicks, last ${c.days} days: ${total}`);
+    if (!total) return [head, el('p', 'No clicks counted yet.')];
+    return [head, el('p', 'These are clicks, not people. One person who clicks twice counts twice.', 'small soft'),
+      table('By broker', ['Broker', 'Clicks'], c.brokers.map((r: any) => [r.broker, String(r.n)])),
+      table('By page', ['Page', 'Broker', 'Clicks'], c.pages.map((r: any) => [r.page || 'Unknown', r.broker, String(r.n)])),
+      table('By country', ['Country', 'Broker', 'Clicks'], c.countries.map((r: any) => [place(r.country), r.broker, String(r.n)]))];
+  };
   async function load() {
     const d = await api(); say('');
-    $('q').replaceChildren(el('h2', 'Reports'), ...(d.reports.length ? d.reports.map((r: any) => item('reports', r, `${r.broker} ${r.site} (${r.kind})`, [['done', 'Mark as done'], ['pending', 'Reopen']])) : [el('p', 'No reports yet.')]));
+    $('q').replaceChildren(...clicks(d.clicks), el('h2', 'Reports'), ...(d.reports.length ? d.reports.map((r: any) => item('reports', r, `${r.broker} ${r.site} (${r.kind})`, [['done', 'Mark as done'], ['pending', 'Reopen']])) : [el('p', 'No reports yet.')]));
   }
   $('login').addEventListener('submit', async (e) => { e.preventDefault(); key = ($('key') as HTMLInputElement).value; try { await load(); $('login').hidden = true; } catch (x: any) { say(x.message); } });
 </script>

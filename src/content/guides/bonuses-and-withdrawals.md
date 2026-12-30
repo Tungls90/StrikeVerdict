@@ -26,3 +26,5 @@ At an 80% payout and a 50% win rate, you lose about $10 for every $100 staked. T
 "Risk-free trade", "insured trade" and "cashback" often mean bonus credit and not cash. If the refund cannot be withdrawn the same day, the trade was not free of risk.
 
 If the bonus has already been added, ask for it to be removed before your next trade.
+
+Bonuses are only one cause of a slow payout. See [how withdrawals work at Deriv](/learn/deriv-withdrawal/) for the others.

@@ -56,3 +56,18 @@ test('pages, redirects and headers', async () => {
   for (const p of ['/.env', '/../package.json', '/%2e%2e/.env', '/server.js', '/%zz']) assert.ok((await call(p)).status >= 400, p);
   const css = h.text.match(/\/_astro\/[^"]+\.css/)[0]; assert.match((await call(css)).headers['cache-control'], /immutable/); assert.equal((await call('/', { headers: { 'accept-encoding': 'gzip' } })).headers['content-encoding'], 'gzip');
 });
+test('broker clicks are counted by page and country, without bots or strangers', async () => {
+  const ua = 'Mozilla/5.0 Chrome/140', ref = 'https://strikeverdict.com/reviews/deriv/', go = (h, method, slug = 'deriv') => call(`/go/${slug}`, { method, headers: { 'x-real-ip': '1.1.1.1', 'user-agent': ua, referer: ref, ...h } });
+  const total = () => store.clicks(30).brokers.reduce((s, r) => s + r.n, 0), start = total();
+  await go(); await go(); await call('/go/deriv', { headers: { 'x-real-ip': '1.1.1.1', 'user-agent': ua, 'sec-fetch-site': 'same-origin' } });
+  assert.equal(total(), start + 3);
+  for (const h of [{ 'user-agent': 'Googlebot/2.1' }, { referer: 'https://evil.test/reviews/deriv/' }, { referer: 'https://strikeverdict.com/made-up/' }, { referer: 'https://strikeverdict.com/../x' }, { referer: 'nonsense' }, { 'sec-purpose': 'prefetch' }, { 'x-real-ip': '2.2.2.2' }]) await go(h);
+  await go({}, 'HEAD'); await go({}, 'GET', 'nope'); await call('/go/deriv', { headers: { 'x-real-ip': '1.1.1.1', 'user-agent': ua } });
+  assert.equal(total(), start + 3);
+  const { clicks } = (await call('/api/admin', { headers: auth })).json;
+  assert.deepEqual(clicks.pages.find((r) => r.page === '/reviews/deriv/'), { page: '/reviews/deriv/', broker: 'deriv', n: 2 }); assert.equal(clicks.countries[0].country, 'VN');
+});
+test('a broken store never blocks a broker link', async () => {
+  const x = createApp({ dist: join(import.meta.dirname, '..', 'dist'), siteUrl: 'https://strikeverdict.com', country, store: { click() { throw new Error('test: disk full'); } } }).listen(0); await new Promise((r) => x.once('listening', r));
+  const r = await call('/go/deriv', { on: x.address().port, headers: { 'user-agent': 'Mozilla/5.0', referer: 'https://strikeverdict.com/' } }); x.close(); assert.equal(r.status, 302); assert.equal(r.headers.location, new URL(links.deriv.url).href);
+});
