@@ -11,7 +11,7 @@ const facts: [string, string][] = [['Company', b.entity], ['Founded', b.founded 
 const row = (label: string, r: [number, number]) => ({ label, pay: `${r[0]}% to ${r[1]}%`, need: `${breakEven(r[1]).toFixed(1)}% to ${breakEven(r[0]).toFixed(1)}%` });
 const tests = [{ label: 'Advertised', pay: `${t.advertised}%`, need: `${breakEven(t.advertised).toFixed(1)}%` }, row('Busy hours', t.busy), row('Quiet hours', t.quiet)];
 ---
-<Base title={`${b.name} review: is it safe, and what does it pay?`} description={`${b.name} review: licence, regulator alerts, accounts, payouts, withdrawals, bonuses and support, with sources.`} crumbs={[['Reviews', '/reviews/'], [b.name, `/reviews/${b.slug}/`]]}
+<Base title={`${b.name} review: safety, payouts and alerts`} description={`${b.name} review: licence, regulator alerts, accounts, payouts, withdrawals, bonuses and support, with sources.`} crumbs={[['Reviews', '/reviews/'], [b.name, `/reviews/${b.slug}/`]]}
   schema={{ '@type': 'Article', headline: `${b.name} review`, about: { '@type': 'Organization', name: b.name }, author: { '@type': 'Organization', name: site.name }, dateModified: site.checked }}>
   <div class="stick" id="stick"><div class="wrap"><Logo slug={b.slug} size={40} /><p><strong>{b.name}</strong><span class="small soft">From {money(b.minDeposit)}<span class="wide">. Your stake is at risk.</span></span></p><Visit b={b} /></div></div>
   <div class="wrap">

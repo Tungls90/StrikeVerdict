@@ -1,0 +1,36 @@
+---
+import { brokers } from '../data/brokers'; import { inProfit, dots } from '../data/odds'; import Logo from './Logo.astro'; import Visit from './Visit.astro';
+const list = brokers.filter((b) => b.payout).map((b) => ({ b, quiet: b.d.test.quiet[0], n: inProfit(b.payout!) })).sort((x, y) => y.b.payout! - x.b.payout! || x.b.name.localeCompare(y.b.name));
+---
+<div class="lad-ctl" id="lad-ctl" hidden>
+  <div class="chips" role="group" aria-label="Which payout to use"><button class="chip" type="button" data-m="ad" aria-pressed="true">Advertised payout</button><button class="chip" type="button" data-m="quiet" aria-pressed="false">Quiet hours</button></div>
+  <div class="range"><label for="lad-w">Trades won <output id="lad-wo">50%</output></label><input type="range" id="lad-w" min="45" max="65" value="50" /></div>
+</div>
+<p class="lad-key"><span><i class="k-in"></i>In profit after 100 trades</span><span><i class="k-out"></i>Not in profit</span></p>
+<ol class="ladder" id="lad">
+  {list.map(({ b, quiet, n }) => (
+    <li data-ad={b.payout} data-quiet={quiet}>
+      <div class="who"><Logo slug={b.slug} size={48} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft lad-p">Payout up to {b.payout}%</p></div></div>
+      <svg class="dots" viewBox="0 0 50 2" aria-hidden="true"><path class="d-in" d={dots(0, n)} /><path class="d-out" d={dots(n, 100)} /><path class="d-hole" d={dots(n, 100)} /></svg>
+      <p class="lad-n"><b>{n}</b><span>of 100 in profit</span></p>
+      <Visit b={b} />
+    </li>
+  ))}
+</ol>
+<p class="small soft" style="margin-top:var(--s3)">Advertised is the highest payout each broker reports. It can need a certain asset, contract or account. Quiet hours is the lowest EUR/USD figure published by <a href="https://www.binaryoptions.net/brokers/" rel="nofollow noopener">BinaryOptions.net</a>. We did not run these tests. This is not a safety ranking. <a href="/compare/#payouts">See the full payout table</a></p>
+<script>
+  import { inProfit, dots } from '../data/odds';
+  const ctl = document.getElementById('lad-ctl')!, w = document.getElementById('lad-w') as HTMLInputElement, chips = [...ctl.querySelectorAll<HTMLElement>('.chip')], rows = [...document.querySelectorAll<HTMLElement>('#lad > li')];
+  let mode = 'ad'; ctl.hidden = false;
+  const draw = () => {
+    document.getElementById('lad-wo')!.textContent = w.value + '%';
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.m === mode)));
+    for (const r of rows) {
+      const pay = +r.dataset[mode]!, n = inProfit(pay, +w.value), rest = dots(n, 100);
+      r.querySelector('.d-in')!.setAttribute('d', dots(0, n)); r.querySelector('.d-out')!.setAttribute('d', rest); r.querySelector('.d-hole')!.setAttribute('d', rest);
+      r.querySelector('b')!.textContent = String(n); r.querySelector('.lad-p')!.textContent = mode === 'ad' ? `Payout up to ${pay}%` : `Payout about ${pay}%`;
+    }
+  };
+  w.addEventListener('input', draw); chips.forEach((c) => c.addEventListener('click', () => { mode = c.dataset.m!; draw(); }));
+  draw(); // the browser may restore the slider after a reload
+</script>

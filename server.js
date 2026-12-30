@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import maxmind from 'maxmind';
 import { createApp } from './server/app.js';
+import { News } from './server/news.js';
 import { Store } from './server/store.js';
 
 const root = dirname(fileURLToPath(import.meta.url)), dist = join(root, 'dist');
@@ -24,7 +25,9 @@ const dataDir = process.env.DATA_DIR ? resolve(root, process.env.DATA_DIR) : joi
 let store = null;
 try { store = new Store(dataDir); } catch (e) { console.error(`Reports are off: could not open ${dataDir}.`, e); }
 
+const news = new News(JSON.parse(readFileSync(join(root, 'src/data/news.json'), 'utf8'))).start();
+
 const siteUrl = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).homepage;
 const port = process.env.PORT || 8788;
-const server = createApp({ dist, siteUrl, adminToken: token, country, store }).listen(port, (e) => { if (e) throw e; console.log(`StrikeVerdict is running on port ${port}`); });
+const server = createApp({ dist, siteUrl, adminToken: token, country, store, news }).listen(port, (e) => { if (e) throw e; console.log(`StrikeVerdict is running on port ${port}`); });
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => { store?.close(); process.exit(0); }));

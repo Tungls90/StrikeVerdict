@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "start": "node server.js",
+    "news": "node scripts/update-news.js",
     "test": "node --test \"test/*.test.js\"",
     "postinstall": "node scripts/ensure-build.js"
   },

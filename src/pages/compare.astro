@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro'; import { brokers, breakEven } from '../data/brokers';
+import Base from '../layouts/Base.astro'; import PayoutGap from '../components/PayoutGap.astro'; import { brokers, breakEven } from '../data/brokers';
 const labels = ['Regulation', 'Regulator alerts', 'Minimum deposit', 'Payout', 'EUR/USD payout in quiet hours', 'Win rate to break even', 'Expiries', 'Fees', 'Platforms', 'Demo account', 'Copy trading', 'Best for', 'Avoid if'];
 const data = brokers.map((b) => ({ s: b.slug, n: b.name, rows: [
   b.regulationShort, b.warningCount ? `${b.warningCount} found` : 'None found', `$${b.minDeposit}`,
@@ -12,6 +12,7 @@ const data = brokers.map((b) => ({ s: b.slug, n: b.name, rows: [
     <header class="page-head"><h1>Compare brokers</h1><p class="lede">Choose two to four. The address updates as you go, so you can save or share it.</p></header>
     <form class="filters" id="pick">{[0, 1, 2, 3].map((i) => <div class="field"><label for={`c${i}`}>Broker {i + 1}</label><select id={`c${i}`}><option value="">{i < 2 ? 'Choose a broker' : 'None'}</option>{brokers.map((b) => <option value={b.slug}>{b.name}</option>)}</select></div>)}</form>
     <div class="scroll" tabindex="0" role="region" aria-label="Broker comparison"><table class="cmp" id="table"></table></div>
+    <section class="gap-top" id="payouts"><div class="head"><div><h2>The payout in the advert is not the one you always get</h2><p>The same currency pair pays less in quiet hours. That raises the number of trades you have to win.</p></div></div><PayoutGap /></section>
     <noscript><p>This comparison needs JavaScript. You can still <a href="/brokers/">see every broker in one list</a>.</p></noscript>
   </div>
   <script type="application/json" id="data" is:inline set:html={JSON.stringify({ data, labels })} />

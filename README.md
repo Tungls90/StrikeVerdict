@@ -1,6 +1,6 @@
 # StrikeVerdict
 
-Website tĩnh (Astro) chạy trên một máy chủ Node.js nhỏ (Express). Máy chủ lo ba việc: link `/go/` tới sàn, chặn link theo quốc gia, và nhận báo cáo lừa đảo.
+Website tĩnh (Astro) chạy trên một máy chủ Node.js nhỏ (Express). Máy chủ lo bốn việc: link `/go/` tới sàn, chặn link theo quốc gia, nhận báo cáo lừa đảo, và lấy tin tức và tỷ giá mỗi giờ.
 
 ## Chạy trên máy
 ```
@@ -35,6 +35,7 @@ Báo cáo lừa đảo nằm trong `strikeverdict-data/reports.db` ở thư mụ
 | Thông tin sàn (phí, giấy phép, cảnh báo) | `src/data/brokers.ts` |
 | Nội dung chi tiết của bài review | `src/data/details.ts`, `src/data/extras.ts` |
 | Các vụ scam và blacklist | `src/data/scams.ts` |
+| Nguồn tin, từ khóa lọc tin, tỷ giá cho biểu đồ nến | `server/news.js` |
 | Email, tên người vận hành | `src/data/site.ts` |
 | Tên miền | `src/data/site.ts`, `astro.config.mjs`, `public/robots.txt`, `homepage` trong `package.json` |
 | Quốc gia bị chặn link | `src/data/restricted.json` |
@@ -45,6 +46,7 @@ Báo cáo lừa đảo nằm trong `strikeverdict-data/reports.db` ở thư mụ
 
 ## Cập nhật định kỳ
 - Dữ liệu quốc gia (DB-IP, giấy phép CC BY 4.0, giữ dòng ghi nguồn ở chân trang): `npm update @ip-location-db/dbip-country-mmdb`, vài tháng một lần
+- Tin tức tự cập nhật mỗi giờ. `npm run news` làm mới bản tin dự phòng `src/data/news.json`, dùng khi nguồn tin không trả lời
 - Không chạy `npm audit fix --force`: lệnh này hạ Astro xuống bản cũ
 
 ## Trước khi công bố
