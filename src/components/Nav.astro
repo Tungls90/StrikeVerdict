@@ -1,0 +1,37 @@
+---
+import Logo from './Logo.astro'; import { articles } from '../data/articles'; import { brokers } from '../data/brokers'; import { topics } from '../data/topics';
+// Only sections with several pages get a list. The section name itself is always a link.
+type Sub = [href: string, label: string, logo?: string];
+const path = Astro.url.pathname, own = (await articles()).slice(0, 4);
+const items: { href: string; label: string; subs?: Sub[]; all?: string }[] = [
+  { href: '/news/', label: 'News', all: 'All news', subs: own.map((a) => [`/news/${a.id}/`, a.data.title]) },
+  { href: '/brokers/', label: 'Brokers', all: 'All brokers', subs: topics.map((t) => [`/brokers/${t.slug}/`, t.label]) },
+  { href: '/reviews/', label: 'Reviews', all: 'All reviews', subs: brokers.map((b) => [`/reviews/${b.slug}/`, b.name, b.slug]) },
+  { href: '/compare/', label: 'Compare' },
+  { href: '/scams/', label: 'Scams', subs: [['/scams/#latest', 'Latest warnings'], ['/scams/#tricks', 'Common tricks'], ['/scams/#blacklist', 'Blacklist'], ['/scams/#victim', 'If you were scammed'], ['/scams/#report', 'Report a scam']] },
+  { href: '/learn/', label: 'Learn', all: 'All guides', subs: [['/learn/how-to-trade-in-6-steps/', 'How to trade in 6 steps'], ['/learn/what-are-binary-options/', 'What is a binary option?'], ['/learn/check-a-broker/', 'How to check a broker'], ['/learn/where-binary-options-are-banned/', 'Where they are banned'], ['/learn/strategies/', 'Strategies']] },
+  { href: '/tools/', label: 'Tools', subs: [['/tools/journal/', 'Trade journal'], ['/tools/#break-even', 'Break-even calculator'], ['/tools/#outlook', 'Expected result'], ['/tools/#streaks', 'Losing streaks']] },
+];
+---
+<nav class="nav" id="nav" aria-label="Main">{items.map(({ href, label, subs, all }) => <div class:list={['nav-i', subs && subs.length > 6 && 'two', label === 'News' && 'long']}>
+  <a class="nav-a" href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>
+  {subs && <button class="nav-t" type="button" aria-expanded="false" aria-controls={`nav-${label}`} aria-label={`Show ${label} pages`}><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>}
+  {subs && <div class="nav-p" id={`nav-${label}`}><ul>{subs.map(([h, l, logo]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}>{logo && <Logo slug={logo} size={26} />}{l}</a></li>)}</ul>{all && <a class="nav-all" href={href}>{all}</a>}</div>}
+</div>)}</nav>
+<script>
+  const nav = document.getElementById('nav')!, all = [...nav.querySelectorAll<HTMLElement>('.nav-i')], wide = matchMedia('(min-width: 961px)');
+  const show = (i: HTMLElement | null) => all.forEach((x) => { x.classList.toggle('on', x === i); x.querySelector('.nav-t')?.setAttribute('aria-expanded', String(x === i)); });
+  let wait = 0;
+  for (const i of all) {
+    const t = i.querySelector<HTMLElement>('.nav-t');
+    // The short delays stop lists from flashing open as the mouse passes, and let it cut a corner on the way to a link.
+    i.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || !wide.matches) return; clearTimeout(wait); wait = window.setTimeout(() => show(t ? i : null), nav.querySelector('.on') ? 60 : 110); });
+    i.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse' || !wide.matches) return; clearTimeout(wait); wait = window.setTimeout(() => show(null), 220); });
+    // With a mouse the list is already open, so a click must not shut it again.
+    t?.addEventListener('click', (e) => { clearTimeout(wait); show(i.classList.contains('on') && !(wide.matches && (e as PointerEvent).pointerType === 'mouse') ? null : i); });
+    i.addEventListener('focusout', (e) => { if (wide.matches && e.relatedTarget && !i.contains(e.relatedTarget as Node) && i.classList.contains('on')) show(null); });
+  }
+  nav.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) show(null); });
+  document.addEventListener('pointerdown', (e) => { if (wide.matches && !nav.contains(e.target as Node)) show(null); });
+  addEventListener('keydown', (e) => { const o = nav.querySelector<HTMLElement>('.on'); if (e.key !== 'Escape' || !o || !wide.matches) return; clearTimeout(wait); if (o.contains(document.activeElement)) o.querySelector<HTMLElement>('.nav-t')!.focus(); show(null); });
+</script>

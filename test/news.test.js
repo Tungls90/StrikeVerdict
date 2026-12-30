@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { candles, News, parseFeed, pick, SOURCES } from '../server/news.js';
 
@@ -29,4 +32,15 @@ test('weekly candles from daily rates', () => {
   const c = candles(['KEY,CURRENCY,TIME_PERIOD,OBS_VALUE', ...rows].join('\n'));
   assert.deepEqual(c['EUR/USD'][0], ['2026-11-30', 1.1, 1.2, 1.1, 1.15]); assert.deepEqual(c['GBP/USD'][1], ['2026-12-07', 1.25, 1.25, 1.25, 1.25]); assert.equal(c['USD/JPY'][0][1], 150); assert.equal(c['EUR/USD'].length, 4);
   assert.throws(() => candles('<html>'));
+});
+test('older stories stay in the archive after the feed drops them, and after a restart', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sv-news-')), file = join(dir, 'a', 'news-archive.json'); t.after(() => rmSync(dir, { recursive: true }));
+  t.mock.method(console, 'warn', () => {});
+  const at = (d) => new Date(Date.now() - d * 864e5).toUTCString(), feed = (...x) => async (u) => (u === src.url ? new Response(`<rss>${x.map(([n, d, title = 'Forex fraud ' + n]) => item({ title, link: `https://www.cftc.gov/${n}`, extra: `<pubDate>${at(d)}</pubDate>` })).join('')}</rss>`) : new Response('', { status: 500 }));
+  const empty = { checked: 'x', groups: {}, charts: {} }, urls = (n) => n.archive().map((i) => i.url.at(-1)).join('');
+  const one = new News(empty, feed([1, 9], [2, 5]), { file }); await one.refresh(); assert.equal(urls(one), '21');
+  const two = new News(empty, feed([2, 5, 'Forex fraud, corrected'], [3, 1]), { file }); assert.equal(urls(two), '21');
+  await two.refresh(); assert.equal(urls(two), '321'); assert.equal(two.archive()[1].title, 'Forex fraud, corrected');
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), two.archive());
+  writeFileSync(file, '{half'); assert.equal(urls(new News(empty, feed(), { file, archive: two.archive() })), '321');
 });

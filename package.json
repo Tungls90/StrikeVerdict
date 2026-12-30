@@ -8,6 +8,7 @@
     "build": "astro build",
     "start": "node server.js",
     "news": "node scripts/update-news.js",
+    "rates": "node scripts/article-rates.js",
     "test": "node --test \"test/*.test.js\"",
     "postinstall": "node scripts/ensure-build.js"
   },

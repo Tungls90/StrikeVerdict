@@ -1,3 +1,6 @@
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+
 // Headlines from official RSS feeds. Only the title, date and link are kept, and every link goes to the publisher.
 const HOUR = 36e5, MAX_AGE = 180 * 24 * HOUR, MAX_BYTES = 2e6;
 /** keep: titles that matter to a trader. perSource stops one bank from filling a list. */
@@ -9,6 +12,7 @@ export const SOURCES = [
   { id: 'ecb', name: 'European Central Bank', group: 'rates', pair: 'EUR/USD', host: 'ecb.europa.eu', url: 'https://www.ecb.europa.eu/rss/press.html', keep: /^monetary policy decisions?$/i },
   { id: 'boe', name: 'Bank of England', group: 'rates', pair: 'GBP/USD', host: 'bankofengland.co.uk', url: 'https://www.bankofengland.co.uk/rss/news', keep: /^bank rate\b/i },
 ];
+const KEEP = 1000; // stories in the archive
 const LIMIT = { rules: { total: 4, perSource: 4 }, rates: { total: 3, perSource: 1 } };
 
 const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -73,12 +77,29 @@ async function load(src, get) {
   return parseFeed(xml, src);
 }
 
-/** Starts from the saved copy. When a source fails, its last headlines stay. */
+/** Starts from the saved copy. When a source fails, its last headlines stay. Every story seen also joins the archive, which is kept in `file`. */
 export class News {
-  constructor(saved, get = fetch) {
+  constructor(saved, get = fetch, { archive = [], file = null } = {}) {
     this.get = get; this.checked = saved.checked; this.charts = saved.charts ?? {};
     this.saved = Object.entries(saved.groups).flatMap(([group, l]) => l.map((i) => ({ ...i, group })));
-    this.by = new Map();
+    this.by = new Map(); this.file = file; this.all = new Map();
+    let kept = [];
+    if (file) try { kept = JSON.parse(readFileSync(file, 'utf8')); if (!Array.isArray(kept)) throw new Error('not a list'); } catch (e) { kept = []; if (e.code !== 'ENOENT') console.warn(`News: could not read ${file}: ${e.message}`); }
+    this.remember([...archive, ...this.saved, ...kept]);
+  }
+  /** Adds stories by address, so a corrected headline replaces the old one. Returns true when something changed. */
+  remember(items) {
+    const before = JSON.stringify(this.archive());
+    for (const i of items) if (i?.url && i.title && i.date) this.all.set(i.url, i);
+    this.all = new Map(this.archive().slice(0, KEEP).map((i) => [i.url, i]));
+    return JSON.stringify(this.archive()) !== before;
+  }
+  archive() { return [...this.all.values()].sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url)); }
+  /** Writes a copy first and then swaps it in, so a crash cannot leave half a file. */
+  save() {
+    if (!this.file) return;
+    try { mkdirSync(dirname(this.file), { recursive: true, mode: 0o700 }); writeFileSync(this.file + '.tmp', JSON.stringify(this.archive())); renameSync(this.file + '.tmp', this.file); }
+    catch (e) { console.warn(`News: could not save the archive: ${e.message}`); }
   }
   async refresh() {
     // One week extra, so that the first candle shown is a full week.
@@ -87,6 +108,7 @@ export class News {
     const done = await Promise.allSettled(SOURCES.map((s) => load(s, this.get)));
     done.forEach((r, i) => { if (r.status === 'fulfilled') this.by.set(SOURCES[i].id, r.value); else console.warn(`News: ${SOURCES[i].id} failed: ${r.reason?.message}`); });
     await prices;
+    if (this.remember([...this.by.values()].flat())) this.save();
     const ok = done.filter((r) => r.status === 'fulfilled').length;
     if (ok) this.checked = new Date().toISOString();
     return ok;

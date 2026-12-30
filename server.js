@@ -25,7 +25,8 @@ const dataDir = process.env.DATA_DIR ? resolve(root, process.env.DATA_DIR) : joi
 let store = null;
 try { store = new Store(dataDir); } catch (e) { console.error(`Reports are off: could not open ${dataDir}.`, e); }
 
-const news = new News(JSON.parse(readFileSync(join(root, 'src/data/news.json'), 'utf8'))).start();
+const saved = (f) => JSON.parse(readFileSync(join(root, 'src/data', f), 'utf8'));
+const news = new News(saved('news.json'), fetch, { archive: saved('news-archive.json'), file: join(dataDir, 'news-archive.json') }).start();
 
 const siteUrl = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).homepage;
 const port = process.env.PORT || 8788;

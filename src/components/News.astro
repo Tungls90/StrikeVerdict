@@ -1,5 +1,5 @@
 ---
-import saved from '../data/news.json';
+import '../styles/news.css'; import ArticleCards from './ArticleCards.astro'; import saved from '../data/news.json';
 import { chart, day, kind, last, say, type Feed } from '../scripts/news-view';
 const { checked, groups, charts } = saved as unknown as Feed;
 ---
@@ -9,7 +9,10 @@ const { checked, groups, charts } = saved as unknown as Feed;
     <symbol id="ni-court" viewBox="0 0 120 90"><path class="n1" d="M0 62H120"/><g transform="rotate(-32 60 40)"><path class="n5" d="M36 24h34v22H36z"/><path class="n2" d="M32 21v28M74 21v28M74 35h34"/></g><path class="n3" d="M22 68h48v9H22z"/></symbol>
     <symbol id="ni-rule" viewBox="0 0 120 90"><path class="n1" d="M0 62H120"/><path class="n6" d="M38 10h32l14 14v58H38z"/><path class="n2" d="M70 10v14h14M47 46h28M47 57h28M47 68h15"/><path class="n5" d="M46 24h16v11H46z"/></symbol>
   </defs></svg>
-  <div class="head"><div><h2 id="news-h">Latest news from official sources</h2><p>Headlines from financial regulators and central banks. Each one opens on the publisher's own site.</p></div><p class="small">Last checked <time id="news-at" datetime={checked}>{day(checked)}</time></p></div>
+  <div class="head"><div><h2 id="news-h">News and market charts</h2><p>Our own reports on currencies, rate decisions and fraud cases, with the figures behind them.</p></div><a class="btn btn-main" href="/news/">See all news</a></div>
+  <ArticleCards limit={4} />
+
+  <div class="head news-off"><div><h2>From official sources</h2><p>Headlines from regulators and central banks. Each one opens on the publisher's own site.</p></div><p class="small">Last checked <time id="news-at" datetime={checked}>{day(checked)}</time></p></div>
 
   <h3>Interest rate decisions</h3><p class="soft small news-note">The line marks the week of each decision. Prices also move for other reasons.</p>
   <ul class="nrates" data-news="rates">{groups.rates.map((i) => <li>
@@ -19,10 +22,10 @@ const { checked, groups, charts } = saved as unknown as Feed;
 
   <h3 class="news-h2">Fraud cases and rule changes</h3><p class="soft small news-note">Who was charged, fined or banned, and what regulators plan next.</p>
   <ul class="nrules" data-news="rules">{groups.rules.map((i) => <li><svg class="ni" aria-hidden="true"><use href={`#ni-${kind(i.title)}`} /></svg><div><a href={i.url} rel="noopener">{i.title}</a><p class="small soft"><time datetime={i.date}>{day(i.date)}</time>, <span data-src>{i.source}</span></p></div></li>)}</ul>
-  <p class="news-more"><a href="/scams/">See scams and broker alerts</a><a href="/learn/strategies/news-trading/">How news moves a trade</a></p>
+  <p class="news-more"><a class="btn" href="/news/#official">See older official news</a><a href="/scams/">See scams and broker alerts</a><a href="/learn/strategies/news-trading/">How news moves a trade</a></p>
 </div></section>
 <script>
-  import { chart, day, kind, last, newest, say, type Feed } from '../scripts/news-view';
+  import { chart, day, kind, last, say, type Feed } from '../scripts/news-view';
   const box = document.getElementById('news')!, time = (t: HTMLTimeElement, d: string) => { t.dateTime = d; t.textContent = day(d); };
   const read = (r: Element) => { const f = r.closest('figure')!; f.querySelector('.on')?.classList.remove('on'); r.classList.add('on'); f.querySelector('.ck-say')!.textContent = r.getAttribute('data-say'); };
   for (const ev of ['pointerover', 'click']) box.addEventListener(ev, (e) => { const r = (e.target as Element).closest('.ch'); if (r) read(r); });
@@ -46,7 +49,5 @@ const { checked, groups, charts } = saved as unknown as Feed;
       }));
     });
     time(document.querySelector<HTMLTimeElement>('#news-at')!, n.checked);
-    const top = newest(n);
-    if (top) { document.getElementById('nb-t')!.textContent = top.title; time(document.querySelector<HTMLTimeElement>('#nb-d')!, top.date); }
   }).catch(() => {});
 </script>

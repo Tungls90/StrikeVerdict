@@ -1,5 +1,5 @@
 // Shared by the build and the browser, so saved and live news look the same.
-export type Item = { title: string; url: string; date: string; source: string; pair?: string };
+export type Item = { title: string; url: string; date: string; source: string; pair?: string; group?: string };
 /** Monday of the week, then open, high, low, close. */
 export type Candle = [string, number, number, number, number];
 export type Feed = { checked: string; groups: Record<string, Item[]>; charts: Record<string, Candle[]> };
@@ -7,8 +7,11 @@ export type Feed = { checked: string; groups: Record<string, Item[]>; charts: Re
 const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
 export const day = (d: string) => fmt(d, { day: 'numeric', month: 'short', year: 'numeric' });
 const short = (d: string) => fmt(d, { day: 'numeric', month: 'short' });
-export const newest = (f: Feed) => Object.values(f.groups).flat().sort((a, b) => b.date.localeCompare(a.date))[0];
 export const kind = (title: string) => (/fraud|ponzi|scheme|scam/i.test(title) ? 'fraud' : /charge|sue|court|penalt|sanction|\bban\b/i.test(title) ? 'court' : 'rule');
+
+export const label = (i: Item) => (i.group === 'rates' ? 'Interest rates' : { fraud: 'Fraud', court: 'Court or penalty', rule: 'Rules' }[kind(i.title)]);
+/** Stories by month, newest first. */
+export const months = (items: Item[]) => { const m = new Map<string, Item[]>(); for (const i of items) { const k = fmt(i.date, { month: 'long', year: 'numeric' }); m.set(k, [...(m.get(k) ?? []), i]); } return [...m]; };
 
 const places = (pair: string) => (pair.endsWith('JPY') ? 2 : 4);
 export const last = (pair: string, c: Candle[]) => c.at(-1)![4].toFixed(places(pair));

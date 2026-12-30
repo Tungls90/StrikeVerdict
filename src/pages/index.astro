@@ -1,10 +1,10 @@
 ---
-import Base from '../layouts/Base.astro'; import BrokerList from '../components/BrokerList.astro'; import Types from '../components/Types.astro'; import Quiz from '../components/Quiz.astro'; import PayoutLadder from '../components/PayoutLadder.astro'; import News from '../components/News.astro'; import saved from '../data/news.json'; import Logo from '../components/Logo.astro'; import Visit from '../components/Visit.astro';
+import Base from '../layouts/Base.astro'; import BrokerList from '../components/BrokerList.astro'; import Types from '../components/Types.astro'; import Quiz from '../components/Quiz.astro'; import PayoutLadder from '../components/PayoutLadder.astro'; import News from '../components/News.astro'; import { articles } from '../data/articles'; import Logo from '../components/Logo.astro'; import Visit from '../components/Visit.astro';
 import '../styles/home.css';
 import { brokers } from '../data/brokers'; import { site } from '../data/site'; import { topics, listFor } from '../data/topics';
 import { getCollection } from 'astro:content';
 const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
-const newest = Object.values(saved.groups).flat().sort((a, b) => b.date.localeCompare(a.date))[0];
+const newest = (await articles())[0];
 const picks = [['all', 'All brokers'], ['five', '$5 or less'], ['short', 'Under 30 seconds'], ['long', 'A day or more'], ['mt', 'MetaTrader'], ['copy', 'Copy trading'], ['nofee', 'No withdrawal fee'], ['licence', 'Licensed']];
 const faq = [
   ['Are binary options a scam?', 'The product is real, but many sellers have been fraudulent, and regulators in several regions ban it for retail clients. Check the company and its alerts before you pay in.'],
@@ -15,7 +15,7 @@ const faq = [
 ];
 ---
 <Base title="StrikeVerdict: binary options broker reviews with sources" description="Reviews of nine binary options brokers: licences, regulator alerts, payouts, withdrawals and bonuses. Every review lists its sources." schema={{ '@type': 'WebSite', name: site.name, url: site.url }}>
-  <a class="news-bar" href="#news"><span class="wrap"><b>Latest news</b><span class="nb-t" id="nb-t">{newest.title}</span><time class="soft" id="nb-d" datetime={newest.date}>{new Date(newest.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></span></a>
+  <a class="news-bar" href={`/news/${newest.id}/`}><span class="wrap"><b>Latest news</b><span class="nb-t" id="nb-t">{newest.data.title}</span><time class="soft" id="nb-d" datetime={newest.data.date}>{new Date(newest.data.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></span></a>
   <section class="hero" aria-label="Payout simulation">
     <div class="wrap hero-main">
       <div class="hero-copy">

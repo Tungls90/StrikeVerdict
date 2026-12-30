@@ -40,6 +40,7 @@ Báo cáo lừa đảo nằm trong `strikeverdict-data/reports.db` ở thư mụ
 | Tên miền | `src/data/site.ts`, `astro.config.mjs`, `public/robots.txt`, `homepage` trong `package.json` |
 | Quốc gia bị chặn link | `src/data/restricted.json` |
 | Bài hướng dẫn | `src/content/guides/*.md` |
+| Bài tin tức tự viết | `src/content/news/*.md`. Chạy `npm run rates` trước để lưu tỷ giá cho biểu đồ và in ra số liệu để viết |
 | Bài chiến lược | `src/content/strategies/*.md` |
 | Màu, khoảng cách | `src/styles/tokens.css`, quy tắc ở `docs/brand-guidelines.md` |
 | Máy chủ | `server.js`, `server/` |
@@ -47,6 +48,7 @@ Báo cáo lừa đảo nằm trong `strikeverdict-data/reports.db` ở thư mụ
 ## Cập nhật định kỳ
 - Dữ liệu quốc gia (DB-IP, giấy phép CC BY 4.0, giữ dòng ghi nguồn ở chân trang): `npm update @ip-location-db/dbip-country-mmdb`, vài tháng một lần
 - Tin tức tự cập nhật mỗi giờ. `npm run news` làm mới bản tin dự phòng `src/data/news.json`, dùng khi nguồn tin không trả lời
+- Tin cũ ở trang `/news/` được máy chủ lưu trong `strikeverdict-data/news-archive.json` (tối đa 1000 tin), nên deploy lại không mất. `src/data/news-archive.json` là bản có sẵn ban đầu
 - Không chạy `npm audit fix --force`: lệnh này hạ Astro xuống bản cũ
 
 ## Trước khi công bố

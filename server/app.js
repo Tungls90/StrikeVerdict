@@ -45,6 +45,7 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
   const api = express.Router();
   api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   api.get('/geo', (req, res) => res.json({ restricted: blocked(req) }));
+  api.get('/news/archive', (req, res) => (news ? res.set('Cache-Control', 'public, max-age=600').json({ checked: news.current().checked, items: news.archive() }) : res.status(503).json({ error: 'News is not available right now.' })));
   api.get('/news', (req, res) => (news ? res.set('Cache-Control', 'public, max-age=600').json(news.current()) : res.status(503).json({ error: 'News is not available right now.' })));
   api.use('/admin', (req, res, next) => (isAdmin(req) ? next() : res.status(401).json({ error: 'That key is not right.' })));
   api.use(express.json({ limit: 12000 }));

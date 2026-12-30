@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro'; import ArticleCards from '../../components/ArticleCards.astro'; import saved from '../../data/news-archive.json'; import feed from '../../data/news.json';
+import { day, label, months, type Item } from '../../scripts/news-view';
+const items = saved as Item[];
+---
+<Base title="Binary options news and charts" description="News for binary options traders: our own reports with charts, plus fraud cases, rule changes and rate decisions from regulators and central banks." crumbs={[['News', '/news/']]}>
+  <div class="wrap narchive">
+    <header class="page-head"><h1>News and market charts</h1><p class="lede">Our own reports on currencies, rate decisions and fraud cases, followed by the official announcements.</p></header>
+    <ArticleCards level="h2" />
+    <div class="noff" id="official"><h2>From official sources</h2><p class="soft">Announcements from regulators and central banks, newest first. Each headline opens on the publisher's own site.</p></div>
+    <div class="nfilter"><div class="tags" role="group" aria-label="Show">{[['all', 'All announcements'], ['rules', 'Fraud cases and rules'], ['rates', 'Interest rate decisions']].map(([v, l]) => <button class="chip" type="button" data-show={v} aria-pressed={String(v === 'all')}>{l}</button>)}</div>
+      <p class="small soft"><span id="na-n" role="status">{items.length} stories</span>, last checked <time id="na-at" datetime={feed.checked}>{day(feed.checked)}</time></p></div>
+    <div id="na">{months(items).map(([m, l]) => <section><h3>{m}</h3><ul class="slist">{l.map((i) => <li data-group={i.group}><a href={i.url} rel="noopener"><time datetime={i.date}>{day(i.date)}</time><strong>{i.title}</strong><span>{i.source}</span><em>{label(i)}</em></a></li>)}</ul></section>)}</div>
+    <p class="news-links"><a href="/#news">See the price charts</a><a href="/scams/">See scams and broker alerts</a></p>
+  </div>
+</Base>
+<script>
+  import { day, label, months, type Item } from '../../scripts/news-view';
+  const box = document.getElementById('na')!, chips = [...document.querySelectorAll<HTMLButtonElement>('[data-show]')];
+  const wanted = () => (['rules', 'rates'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'all');
+  const apply = () => {
+    const show = wanted(); let n = 0;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.show === show)));
+    box.querySelectorAll('section').forEach((s) => { let any = 0; s.querySelectorAll('li').forEach((l) => { l.hidden = show !== 'all' && l.dataset.group !== show; if (!l.hidden) any++; }); s.hidden = !any; n += any; });
+    document.getElementById('na-n')!.textContent = `${n} ${n === 1 ? 'story' : 'stories'}`;
+  };
+  chips.forEach((c) => c.addEventListener('click', () => { history.replaceState(null, '', c.dataset.show === 'all' ? location.pathname : '#' + c.dataset.show); apply(); }));
+  addEventListener('hashchange', apply); apply();
+  // The page already holds saved stories, so nothing changes if this request fails.
+  fetch('/api/news/archive').then((r) => (r.ok ? r.json() : null)).then((d: { checked: string; items: Item[] } | null) => {
+    if (!d?.items.length) return;
+    const row = box.querySelector('li')!;
+    box.replaceChildren(...months(d.items).map(([m, l]) => {
+      const s = document.createElement('section'), h = document.createElement('h3'), ul = document.createElement('ul'); h.textContent = m; ul.className = 'slist';
+      ul.append(...l.map((i) => { const li = row.cloneNode(true) as HTMLElement, $ = (q: string) => li.querySelector(q)!, t = li.querySelector('time')!; li.dataset.group = i.group; li.querySelector('a')!.href = i.url; t.dateTime = i.date; t.textContent = day(i.date); $('strong').textContent = i.title; $('span').textContent = i.source; $('em').textContent = label(i); return li; }));
+      s.append(h, ul); return s;
+    }));
+    const at = document.querySelector<HTMLTimeElement>('#na-at')!; at.dateTime = d.checked; at.textContent = day(d.checked); apply();
+  }).catch(() => {});
+</script>

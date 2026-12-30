@@ -1,11 +1,10 @@
 ---
 import '../styles/global.css';
-import { site } from '../data/site';
+import { site } from '../data/site'; import Nav from '../components/Nav.astro';
 import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 interface Props { title: string; description: string; crumbs?: [string, string][]; noindex?: boolean; schema?: object }
 const { title, description, crumbs, noindex, schema } = Astro.props;
 const url = new URL(Astro.url.pathname, site.url).href;
-const nav = [[Astro.url.pathname === '/' ? '#news' : '/#news', 'News'], ['/brokers/', 'Brokers'], ['/reviews/', 'Reviews'], ['/compare/', 'Compare'], ['/scams/', 'Scams'], ['/learn/', 'Learn'], ['/tools/', 'Tools']];
 const path = Astro.url.pathname;
 const ld: object[] = [];
 if (crumbs) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ...crumbs].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(p, site.url).href })) });
@@ -32,7 +31,7 @@ const full = path === '/' ? cap : `${cap} | ${site.name}`;
   <header class="site-head"><div class="wrap">
     <a class="logo" href="/"><img src="/favicon.svg" width="32" height="32" alt="" />{site.name}</a>
     <button class="btn menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Main">{nav.map(([h, l]) => <a href={h} aria-current={path.startsWith(h) ? 'page' : undefined}>{l}</a>)}</nav>
+    <Nav />
   </div></header>
   <main id="main">
     {crumbs && <nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{crumbs.map(([n, h], i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{n}</span> : <a href={h}>{n}</a>}</li>)}</ol></nav>}
