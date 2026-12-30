@@ -17,14 +17,16 @@ const faq = [
 <Base title="StrikeVerdict: binary options broker reviews with sources" description="Reviews of nine binary options brokers: licences, regulator alerts, payouts, withdrawals and bonuses. Every review lists its sources." schema={{ '@type': 'WebSite', name: site.name, url: site.url }}>
   <a class="news-bar" href="#news"><span class="wrap"><b>Latest news</b><span class="nb-t" id="nb-t">{newest.title}</span><time class="soft" id="nb-d" datetime={newest.date}>{new Date(newest.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></span></a>
   <section class="hero" aria-label="Payout simulation">
-    <canvas id="hero-c" role="img" aria-label="Simulated balances of 100 traders at an 82% payout. The two counts beside the chart give the result."></canvas>
-    <p class="hero-ends end-up"><b id="k-up">–</b><span>finish in profit</span></p>
-    <p class="hero-ends end-down"><b id="k-down">–</b><span>do not</span></p>
-    <button class="sim-r" id="sim-r" type="button">Simulate again</button>
-    <div class="wrap hero-copy">
-      <h1>See the odds before you pick a broker</h1>
-      <div class="hero-side"><p class="lede">100 simulated traders place 100 trades each, at an 82% payout, and win half on average. Few end in profit.</p>
-      <div class="actions" style="margin-top:var(--s4)"><a class="btn btn-main" href="#brokers">See all {brokers.length} brokers</a></div></div>
+    <div class="wrap hero-main">
+      <div class="hero-copy">
+        <h1>See the odds before you pick a broker</h1>
+        <p class="lede">100 simulated traders place 100 trades each, at an 82% payout, and win half on average. Few end in profit.</p>
+        <a class="btn btn-main" href="#brokers">See all {brokers.length} brokers</a>
+      </div>
+      <div class="sim">
+        <div class="sim-top"><p class="k-won"><b id="k-up">–</b><span>finish in profit</span></p><p class="k-lost"><b id="k-down">–</b><span>do not</span></p><button class="btn" id="sim-r" type="button">Simulate again</button></div>
+        <canvas id="hero-c" role="img" aria-label="Simulated balances of 100 traders at an 82% payout. The two counts above the chart give the result."></canvas>
+      </div>
     </div>
     <div class="hero-dock" id="dock"><div class="wrap">
       <ul class="tops">{brokers.slice(0, 3).map((b) => <li><div class="who"><Logo slug={b.slug} size={48} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft">Payout up to {b.payout}%</p>{b.warningCount > 0 ? <a class="flag small" href={`/reviews/${b.slug}/#alerts`}>{b.warningCount} regulator {b.warningCount === 1 ? 'alert' : 'alerts'}</a> : <p class="small soft">No regulator alerts found</p>}</div></div><Visit b={b} /></li>)}</ul>

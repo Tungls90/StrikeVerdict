@@ -1,7 +1,7 @@
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const css = getComputedStyle(document.documentElement);
 const tok = (n: string) => css.getPropertyValue(n).trim();
-const UP = tok('--chart-up'), DOWN = tok('--chart-down'), INK = tok('--text'), GROUND = tok('--ground');
+const UP = tok('--chart-up'), DOWN = tok('--chart-down'), INK = tok('--text'), GROUND = tok('--raised');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const N = 100, T = 100;
 
@@ -11,10 +11,9 @@ function fit(c: HTMLCanvasElement) {
   x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
   return { x, w, h };
 }
-const textLeft = () => { const c = document.querySelector<HTMLElement>('.hero-copy')!; return c.offsetLeft; };
 const strike = (x: CanvasRenderingContext2D, w: number, y: number) => {
   x.globalAlpha = 1; x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke();
-  x.font = '580 15px "Archivo Variable", Arial'; const tw = x.measureText('Break even').width, tx = textLeft();
+  x.font = '580 15px "Archivo Variable", Arial'; const tw = x.measureText('Break even').width, tx = 16;
   x.fillStyle = GROUND; x.fillRect(tx - 8, y - 14, tw + 16, 28); x.fillStyle = INK; x.fillText('Break even', tx, y + 5);
 };
 
@@ -25,14 +24,8 @@ const roll = () => { rnd = Float32Array.from({ length: N * T }, Math.random); };
 
 function drawHero(upto: number) {
   shown = upto;
-  const { x, w, h } = fit(hc), dock = $('dock').offsetHeight, narrow = w <= 860, H = h - dock;
-  hc.parentElement!.style.setProperty('--dock', dock + 'px');
-  const copy = hc.parentElement!.querySelector<HTMLElement>('.hero-copy')!, bottom = Math.max(...[...copy.children].map((e) => (e as HTMLElement).offsetTop + (e as HTMLElement).offsetHeight)) + copy.offsetTop;
-  // The paths fill the space between the copy and the brokers, and the strike line always leaves room for the count above it.
-  const y0 = narrow ? H - 105 : Math.max(bottom + (H - bottom) * .35, bottom + 100), unit = narrow ? 2.8 : (H - y0) / 37;
-  // On wide screens the paths stop inside the text column, so the two counts sit beside their ends.
-  const end = narrow ? w - 16 : copy.offsetLeft + copy.offsetWidth - 150;
-  hc.parentElement!.style.setProperty('--end-x', end + 22 + 'px'); hc.parentElement!.style.setProperty('--end-y', y0 + 'px');
+  // The strike line sits above the middle, because more paths fall than rise.
+  const { x, w, h } = fit(hc), y0 = h * .4, unit = (h - y0 - 14) / 36, end = w - 18;
   const X = (t: number) => (t / T) * end, Y = (v: number) => y0 - v * unit;
   const whole = Math.floor(upto), part = upto - whole;
   x.lineJoin = 'round';
