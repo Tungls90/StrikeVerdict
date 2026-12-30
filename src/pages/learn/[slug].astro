@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro'; import { getCollection, render } from 'astro:content'; import { site } from '../../data/site';
+import Base from '../../layouts/Base.astro'; import Suggest from '../../components/Suggest.astro'; import { getCollection, render } from 'astro:content'; import { site } from '../../data/site';
 export const getStaticPaths = async () => (await getCollection('guides')).map((g) => ({ params: { slug: g.id }, props: { g } }));
 const { g } = Astro.props; const { Content } = await render(g);
 const all = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order); const next = all[(all.findIndex((x) => x.id === g.id) + 1) % all.length];
@@ -8,4 +8,5 @@ const all = (await getCollection('guides')).sort((a, b) => a.data.order - b.data
   <div class="wrap" style="padding-bottom:var(--s7)"><header class="page-head"><h1>{g.data.title}</h1><p class="soft" style="margin-top:.75rem">Updated {g.data.updated}</p></header>
     <article class="prose guide"><Content /></article>
     <ul class="links" style="max-width:52rem;margin-top:var(--s6)"><li><a href={`/learn/${next.id}/`}><strong>Next: {next.data.title}</strong><span>{next.data.description}</span></a></li><li><a href="/reviews/"><strong>Read broker reviews</strong><span>Nine brokers, checked in the same way</span></a></li></ul></div>
+  {g.id !== 'where-binary-options-are-banned' && <Suggest after=".guide" />}
 </Base>

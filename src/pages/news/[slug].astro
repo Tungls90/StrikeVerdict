@@ -1,5 +1,5 @@
 ---
-import '../../styles/news.css'; import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import Alerts from '../../components/Alerts.astro'; import Visit from '../../components/Visit.astro'; import ArticleCards from '../../components/ArticleCards.astro';
+import '../../styles/news.css'; import Base from '../../layouts/Base.astro'; import Suggest from '../../components/Suggest.astro'; import Logo from '../../components/Logo.astro'; import Alerts from '../../components/Alerts.astro'; import Visit from '../../components/Visit.astro'; import ArticleCards from '../../components/ArticleCards.astro';
 import { render } from 'astro:content'; import { articles, ratesFor } from '../../data/articles'; import { articleChart, growthChart } from '../../scripts/article-chart'; import { brokers } from '../../data/brokers'; import { site } from '../../data/site'; import { day } from '../../scripts/news-view';
 export const getStaticPaths = async () => (await articles()).map((a) => ({ params: { slug: a.id }, props: { a } }));
 const { a } = Astro.props, d = a.data, { Content } = await render(a), rates = ratesFor(d);
@@ -22,6 +22,8 @@ const draw = (weeks: number, W: number, H: number, font: number) => (rates ? art
     </div>
     <section class="amore"><h2>More from {site.name}</h2><ArticleCards limit={3} not={a.id} /><p class="news-links"><a href="/news/">See all news</a></p></section>
   </div>
+  {/* Articles without a currency pair cover fraud cases, so they carry no suggestion */}
+  {d.pair && <Suggest after=".guide" />}
 </Base>
 <script>
   for (const ev of ['pointerover', 'click']) document.querySelector('.achart')?.addEventListener(ev, (e) => { const r = (e.target as Element).closest('.ch'), f = document.querySelector('.achart')!; if (!r) return; f.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); r.classList.add('on'); f.querySelector('.ck-say')!.textContent = r.getAttribute('data-say'); });

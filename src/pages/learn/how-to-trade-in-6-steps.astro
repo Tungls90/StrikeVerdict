@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro'; import { site } from '../../data/site';
+import Base from '../../layouts/Base.astro'; import Suggest from '../../components/Suggest.astro'; import { site } from '../../data/site';
 const steps: [id: string, title: string][] = [['law', 'Check that it is legal where you live'], ['broker', 'Choose a broker and look it up'], ['demo', 'Practise on a demo account'], ['ticket', 'Read the ticket before you press buy'], ['stake', 'Set your stake and your limits'], ['withdraw', 'Withdraw early and check your numbers']];
 const title = 'How to trade binary options in 6 steps';
 ---
@@ -35,6 +35,7 @@ const title = 'How to trade binary options in 6 steps';
     </ol>
     <ul class="links" style="max-width:52rem;margin-top:var(--s6)"><li><a href="/learn/break-even-win-rate/"><strong>Next: break-even win rate, explained</strong><span>Why winning half your trades still loses money</span></a></li><li><a href="/tools/journal/"><strong>Trade journal</strong><span>Record your trades and see whether you are ahead of break-even</span></a></li></ul>
   </div>
+  <Suggest after=".six" />
 </Base>
 <script>
   const $ = (i: string) => document.getElementById(i)!, s = $('ts') as HTMLInputElement, p = $('tp') as HTMLInputElement;

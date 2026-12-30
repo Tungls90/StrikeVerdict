@@ -1,5 +1,5 @@
 ---
-import Base from '../../../layouts/Base.astro'; import StrategyChart from '../../../components/StrategyChart.astro'; import { getCollection, render } from 'astro:content'; import { site } from '../../../data/site'; import { topics } from '../../../data/topics';
+import Base from '../../../layouts/Base.astro'; import Suggest from '../../../components/Suggest.astro'; import StrategyChart from '../../../components/StrategyChart.astro'; import { getCollection, render } from 'astro:content'; import { site } from '../../../data/site'; import { topics } from '../../../data/topics';
 export const getStaticPaths = async () => (await getCollection('strategies')).map((g) => ({ params: { slug: g.id }, props: { g } }));
 const { g } = Astro.props, d = g.data; const { Content } = await render(g);
 const all = (await getCollection('strategies')).sort((a, b) => a.data.order - b.data.order), next = all[(all.findIndex((x) => x.id === g.id) + 1) % all.length];
@@ -12,4 +12,5 @@ const find = d.brokers.map((s) => { const t = topics.find((x) => x.slug === s); 
     <article class="prose guide" style="margin-top:var(--s6)"><Content /></article>
     <section class="snext"><h2>Test it before you pay for it</h2><p>Use a demo account and write down every trade. The journal compares your win rate with the rate you need.</p><p class="actions"><a class="btn btn-main" href="/tools/journal/">Open the trade journal</a>{find.map((t) => <a class="btn" href={`/brokers/${t.slug}/`}>Brokers: {t.label}</a>)}</p></section>
     <ul class="links" style="max-width:52rem;margin-top:var(--s6)"><li><a href={`/learn/strategies/${next.id}/`}><strong>Next: {next.data.title}</strong><span>{next.data.description}</span></a></li><li><a href="/learn/strategies/"><strong>All strategies</strong><span>Compare the methods side by side</span></a></li></ul></div>
+  <Suggest after=".guide" />
 </Base>

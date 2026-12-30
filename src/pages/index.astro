@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro'; import Alerts from '../components/Alerts.astro'; import BrokerList from '../components/BrokerList.astro'; import Types from '../components/Types.astro'; import Quiz from '../components/Quiz.astro'; import PayoutLadder from '../components/PayoutLadder.astro'; import News from '../components/News.astro'; import { articles } from '../data/articles'; import Logo from '../components/Logo.astro'; import Visit from '../components/Visit.astro';
+import Base from '../layouts/Base.astro'; import Suggest from '../components/Suggest.astro'; import Alerts from '../components/Alerts.astro'; import BrokerList from '../components/BrokerList.astro'; import Types from '../components/Types.astro'; import Quiz from '../components/Quiz.astro'; import PayoutLadder from '../components/PayoutLadder.astro'; import News from '../components/News.astro'; import { articles } from '../data/articles'; import Logo from '../components/Logo.astro'; import Visit from '../components/Visit.astro';
 import '../styles/home.css';
 import { brokers } from '../data/brokers'; import { site } from '../data/site'; import { topics, listFor } from '../data/topics';
 import { getCollection } from 'astro:content';
@@ -68,6 +68,7 @@ const faq = [
     <ul class="links"><li><a href="/learn/how-to-trade-in-6-steps/"><strong>How to trade in 6 steps</strong><span>From checking the law to your first withdrawal</span></a></li>{guides.map((g) => <li><a href={`/learn/${g.id}/`}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}</ul>
   </section>
   <section class="section wrap split" id="faq"><h2>Common questions</h2><div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+  <Suggest after="#dock" at={1} />
 </Base>
 <script>import '../scripts/home'; import '../scripts/quiz';</script>
 <script>
