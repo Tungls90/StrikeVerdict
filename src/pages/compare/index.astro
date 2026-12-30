@@ -12,7 +12,7 @@ const data = brokers.map((b) => ({ s: b.slug, n: b.name, w: b.warningCount, rows
     <header class="page-head"><h1>Compare binary options brokers</h1><p class="lede">Choose two to four. The address updates as you go, so you can save or share it.</p></header>
     <form class="filters" id="pick">{[0, 1, 2, 3].map((i) => <div class="field"><label for={`c${i}`}>Broker {i + 1}</label><select id={`c${i}`}><option value="">{i < 2 ? 'Choose a broker' : 'None'}</option>{brokers.map((b) => <option value={b.slug}>{b.name}</option>)}</select></div>)}</form>
     <div class="scroll" tabindex="0" role="region" aria-label="Broker comparison"><table class="cmp" id="table"></table></div>
-    <section class="gap-top"><h2 style="margin-bottom:var(--s3)">Popular comparisons</h2><ul class="tags as-is">{pairs.map((p) => <li><a class="chip" href={`/compare/${p.slug}/`}>{known(p.a)} vs {known(p.b)}</a></li>)}</ul></section>
+    <section class="gap-top"><h2 style="margin-bottom:var(--s3)">Popular comparisons</h2><ul class="tags as-is">{pairs.map((p) => <li><a class="chip" href={`/compare/${p.slug}/`}>{known(p.a)} vs {known(p.b)}</a></li>)}<li><a class="chip" href="/learn/deriv-vs-exness/">Deriv vs Exness</a></li></ul></section>
     <section class="gap-top" id="payouts"><div class="head"><div><h2>The payout in the advert is not the one you always get</h2><p>The same currency pair pays less in quiet hours. That raises the number of trades you have to win.</p></div></div><PayoutGap /></section>
     <noscript><p>This comparison needs JavaScript. You can still <a href="/brokers/">see every broker in one list</a>.</p></noscript>
   </div>

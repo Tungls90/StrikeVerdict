@@ -8,5 +8,5 @@ const all = (await getCollection('guides')).sort((a, b) => a.data.order - b.data
   <div class="wrap" style="padding-bottom:var(--s7)"><header class="page-head"><h1>{g.data.title}</h1><p class="soft" style="margin-top:.75rem">Updated {g.data.updated}</p></header>
     <article class="prose guide"><Content /></article>
     <ul class="links" style="max-width:52rem;margin-top:var(--s6)"><li><a href={`/learn/${next.id}/`}><strong>Next: {next.data.title}</strong><span>{next.data.description}</span></a></li><li><a href="/reviews/"><strong>Read broker reviews</strong><span>Nine brokers, checked in the same way</span></a></li></ul></div>
-  {!['where-binary-options-are-banned', 'binary-options-legal-in-india', 'deriv-minimum-deposit'].includes(g.id) && <Suggest after=".guide" />}
+  {!['where-binary-options-are-banned', 'binary-options-legal-in-india', 'deriv-minimum-deposit', 'deriv-vs-exness'].includes(g.id) && <Suggest after=".guide" />}
 </Base>

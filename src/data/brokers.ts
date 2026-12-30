@@ -51,7 +51,9 @@ const raw: Broker[] = [
     demo: true, copy: true, mt: true, bonus: false,
     platforms: 'Own web and mobile apps, MT5, cTrader',
     fees: 'some', feesNote: 'Deposits are typically free. Withdrawal fees depend on the method and region.',
-    warnings: [],
+    warnings: [
+      { authority: 'Chile, CMF', date: '22 April 2023', note: 'deriv.com listed as an unregistered entity offering financial services.', source: iscan(38507), primary: true },
+    ],
     strengths: ['Licensed by several government regulators', 'Longest range of expiries in this group', 'Low $0.50 minimum stake on options'],
     drawbacks: ['Many clients are served by offshore entities', 'Options are not offered to EU retail clients', 'A large product range that can confuse beginners'],
     avoidIf: 'You live in the EU and want binary options, or you want one simple product and nothing else on screen.',

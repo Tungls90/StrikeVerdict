@@ -1,17 +1,17 @@
 ---
-import Logo from './Logo.astro'; import Visit from './Visit.astro'; import { brokers } from '../data/brokers';
+import Logo from './Logo.astro'; import Visit from './Visit.astro'; import Alerts from './Alerts.astro'; import { brokers } from '../data/brokers';
 /** Selector of the block to pass before the bar appears, and how much of it: 1 waits until it has left the top of the screen, .5 until its middle has come into view. */
 interface Props { after: string; at?: 0.5 | 1 }
 const { after, at = 0.5 } = Astro.props;
-// One fixed broker, chosen by the site owner. The bar disappears by itself if a regulator alert is ever added for it.
+// One fixed broker, chosen by the site owner. Regulator alerts are shown in the bar itself.
 const b = brokers.find((x) => x.slug === 'deriv')!;
 ---
-{b.warningCount === 0 && <div class="stick suggest" id="suggest" role="region" aria-label="Suggested broker" data-after={after} data-at={at}><div class="wrap">
+<div class="stick suggest" id="suggest" role="region" aria-label="Suggested broker" data-after={after} data-at={at}><div class="wrap">
   <Logo slug={b.slug} size={40} />
-  <div class="sg-t"><p><strong>{b.name}</strong> <a href={`/reviews/${b.slug}/`}>Read <span class="slim">{b.name} </span>review</a></p><p class="small soft"><span class="wide">From ${b.minDeposit}. </span>{b.isAffiliate && 'Paid link. '}<span class="wide">Your stake is at risk.</span><span class="slim">Stake at risk.</span></p></div>
+  <div class="sg-t"><p><strong>{b.name}</strong> <a href={`/reviews/${b.slug}/`}>Read <span class="slim">{b.name} </span>review</a> <Alerts b={b} /></p><p class="small soft"><span class="wide">From ${b.minDeposit}. </span>{b.isAffiliate && 'Paid link. '}<span class="wide">Your stake is at risk.</span><span class="slim">Stake at risk.</span></p></div>
   <Visit b={b} />
   <button class="sg-x" id="suggest-x" type="button" aria-label="Close this suggestion"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
-</div></div>}
+</div></div>
 <script>
   const bar = document.getElementById('suggest'), KEY = 'sv-suggest';
   const closed = () => { try { return sessionStorage.getItem(KEY) === 'off'; } catch { return false; } };
