@@ -17,12 +17,14 @@ function setup(t, { pulls = [pull()], files = article, options = {}, fail = {} }
     const u = String(url), method = o.method ?? 'GET', json = (x, status = 200) => new Response(JSON.stringify(x), { status });
     if (u.startsWith('https://api.telegram.org/')) { const name = u.split('/').at(-1), data = o.body instanceof FormData ? Object.fromEntries(o.body) : JSON.parse(o.body); calls.push({ to: 'tg', name, data }); return world.fail[name] ? json({ ok: false, description: 'nope' }, 400) : json({ ok: true, result: { message_id: 100 + calls.length } }); }
     if (u === img) return new Response('png');
+    if (u === 'https://strikeverdict.com/api/geo') { if (world.real) a.seen('strikeverdict.com'); else a.seen('x.hostingersite.com'); return json({}); }
     const path = u.replace(`https://api.github.com/repos/${repo}/`, ''); assert.notEqual(path, u, `unexpected address ${u}`);
     calls.push({ to: 'gh', name: `${method} ${path.split('?')[0]}`, data: o.body && JSON.parse(o.body), auth: o.headers.authorization });
     if (method !== 'GET') return world.fail.gh ? json({}, world.fail.gh) : json({});
     return json(path.startsWith('pulls?') ? world.pulls : path.includes('/files') ? world.files : world.one);
   };
   const a = new Approvals({ dir, dist: join(dir, 'dist'), siteUrl: 'https://strikeverdict.com', repo, botToken: '1:key', ownerId: String(OWNER), githubToken: 'gh', fetch, ...options });
+  a.onSite = true;
   t.after(() => { a.close(); rmSync(dir, { recursive: true, force: true }); });
   const sent = (name) => calls.filter((c) => c.name === name);
   return { a, dir, world, sent, calls, texts: () => sent('sendMessage').map((c) => c.data.text),
@@ -73,7 +75,7 @@ test('a reply becomes a comment on the right article', async (t) => {
   await s.write('sai chỗ', 999); assert.equal(s.sent('POST issues/7/comments').length, 0); await s.write('đổi tiêu đề', id); await s.write('ngắn hơn');
   assert.deepEqual(s.sent('POST issues/7/comments').map((c) => c.data.body), ['đổi tiêu đề', 'ngắn hơn']);
 });
-test('before setup the bot only tells people their own number', async (t) => { const s = setup(t, { options: { ownerId: '' } }); await s.a.check(); assert.equal(s.calls.length, 0); await s.write('/start', null, 5); assert.equal(s.sent('sendMessage')[0].data.chat_id, 5); assert.match(s.texts()[0], /là: 5/); });
+test('before setup the bot only tells people their own number', async (t) => { const s = setup(t, { options: { ownerId: '' } }); await s.a.check(); assert.deepEqual(s.calls.map((c) => c.name), ['setWebhook']); await s.write('/start', null, 5); assert.equal(s.sent('sendMessage')[0].data.chat_id, 5); assert.match(s.texts()[0], /là: 5/); });
 test('without a GitHub key there is a link instead of buttons', async (t) => { const s = setup(t, { options: { githubToken: '' } }); await s.a.check(); assert.equal(s.sent('sendMessage')[0].data.reply_markup.inline_keyboard.length, 1); assert.equal(s.calls.find((c) => c.to === 'gh').auth, undefined); });
 test('the address accepts Telegram only', async (t) => {
   const s = setup(t), got = []; s.a.handle = async (u) => got.push(u);
@@ -82,4 +84,9 @@ test('the address accepts Telegram only', async (t) => {
   assert.equal(await post(), 404); assert.equal(await post('x'), 404); assert.equal(await post('é'.repeat(32)), 404); assert.equal(got.length, 0);
   assert.equal(await post(s.a.secret, JSON.stringify({ update_id: 1, message: { text: 'x'.repeat(30000) } })), 200); assert.equal(got.length, 1);
 });
+test('a preview copy of the site leaves the bot alone', async (t) => {
+  const s = setup(t); s.a.onSite = false; await s.a.check(); await s.a.check(); assert.equal(s.calls.length, 0);
+  s.world.real = true; await s.a.check(); await s.a.check(); assert.equal(s.sent('setWebhook').length, 1); assert.equal(s.sent('sendMessage').length, 1);
+});
+test('the bot registers with Telegram until it works', async (t) => { const s = setup(t, { fail: { setWebhook: true } }); await s.a.check(); s.world.fail.setWebhook = false; await s.a.check(); await s.a.check(); assert.equal(s.sent('setWebhook').length, 2); });
 test('the summary is plain text', () => assert.equal(plain('## Tiêu đề\n- [ECB](https://ecb.europa.eu/a) nói **rõ**\n<b>x</b>\n🤖 Generated with [C](https://c.test)'), 'Tiêu đề\n• ECB: https://ecb.europa.eu/a nói rõ\nx'));

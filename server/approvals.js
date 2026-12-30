@@ -15,7 +15,7 @@ export const plain = (body) => (body ?? '').replace(/\r/g, '').replace(/!\[[^\]]
 export class Approvals {
   /** @param {{ dir: string, dist: string, siteUrl: string, repo: string, botToken: string, ownerId?: string, githubToken?: string, fetch?: typeof fetch }} o */
   constructor({ dir, dist, siteUrl, repo, botToken, ownerId = '', githubToken = '', fetch: get = fetch }) {
-    Object.assign(this, { dist, site: new URL(siteUrl).origin, repo, botToken, githubToken, get, owner: /^\d+$/.test(ownerId) ? Number(ownerId) : null, busy: false });
+    Object.assign(this, { dist, site: new URL(siteUrl).origin, repo, botToken, githubToken, get, owner: /^\d+$/.test(ownerId) ? Number(ownerId) : null, busy: false, onSite: false, hooked: false });
     this.secret = createHmac('sha256', botToken).update('strikeverdict-webhook').digest('hex');
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     this.db = new DatabaseSync(join(dir, 'approvals.db'));
@@ -24,11 +24,14 @@ export class Approvals {
       CREATE TABLE IF NOT EXISTS articles (pr INTEGER NOT NULL, sha TEXT NOT NULL, title TEXT NOT NULL, slug TEXT, message INTEGER, state TEXT NOT NULL DEFAULT 'pending', changed INTEGER NOT NULL, PRIMARY KEY (pr, sha));`);
   }
 
-  start() {
-    this.telegram('setWebhook', { url: `${this.site}/api/telegram`, secret_token: this.secret, allowed_updates: ['message', 'callback_query'] }).catch((e) => console.error(`Telegram approvals: ${e.message}`));
-    this.check(); this.timer = setInterval(() => this.check(), EVERY); this.timer.unref();
-    return this;
+  start() { this.check(); this.timer = setInterval(() => this.check(), EVERY); this.timer.unref(); return this; }
+  /** Hostinger also runs a copy of the site for every pull request. Only the copy that visitors of the real address reach may use the bot. */
+  async isSite() {
+    if (!this.onSite) await this.get(`${this.site}/api/geo`, { signal: AbortSignal.timeout(20000) }).catch(() => {}); // reaches this server only if it is the real site: see seen()
+    if (this.onSite && !this.hooked) await this.telegram('setWebhook', { url: `${this.site}/api/telegram`, secret_token: this.secret, allowed_updates: ['message', 'callback_query'] }).then(() => { this.hooked = true; }).catch((e) => console.error(`Telegram approvals: ${e.message}`));
+    return this.onSite;
   }
+  seen(host) { if (host === new URL(this.site).host) this.onSite = true; }
   close() { clearInterval(this.timer); this.db.close(); }
 
   isTelegram(header) { const a = Buffer.from(header ?? ''), b = Buffer.from(this.secret); return a.length === b.length && timingSafeEqual(a, b); }
@@ -56,9 +59,10 @@ export class Approvals {
   link(pr) { return { text: 'Xem trên GitHub', url: `https://github.com/${this.repo}/pull/${pr}` }; }
 
   async check() {
-    if (this.busy || !this.owner) return;
+    if (this.busy) return;
     this.busy = true;
     try {
+      if (!(await this.isSite()) || !this.owner) return;
       // A restart in the middle of a decision would otherwise leave the article stuck.
       this.db.prepare("UPDATE articles SET state = 'pending' WHERE state = 'working' AND changed < ?").run(Date.now() - STUCK);
       // Anyone can open a pull request on a public repo. Only branches of this repo, opened by its owner, count.

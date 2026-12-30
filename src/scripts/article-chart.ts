@@ -35,7 +35,7 @@ export function articleChart(pair: string, daily: Daily, { weeks, W, H, font, ev
 export function growthChart(rate: number, months: number, W: number, H: number, font: number): string {
   const v = Array.from({ length: months + 1 }, (_, i) => 1000 * (1 + rate) ** i), top = 35000, L = 4, R = W - font * 5, T = font * 1.5, B = H - font * 2.2, x = (i: number) => +(L + ((R - L) * i) / months).toFixed(1), y = (n: number) => +(B - (n / top) * (B - T)).toFixed(1);
   let s = ''; for (let n = 0; n <= 30000; n += 10000) s += `<path class="cg" d="M${L} ${y(n)}H${R}"/><text x="${R + 8}" y="${y(n) + font * .33}">$${n / 1000}k</text>`;
-  for (let m = 12; m <= months; m += 12) s += `<text x="${x(m)}" y="${H - font * .5}" text-anchor="${m === months ? 'end' : 'middle'}">${m / 12} ${m === 12 ? 'year' : 'years'}</text>`;
+  for (let m = 12; m <= months; m += 12) s += `<text x="${x(m)}" y="${H - font * .5}" text-anchor="${m === months ? 'end' : 'middle'}">${m / 12} ${W < 500 ? 'yr' : m === 12 ? 'year' : 'years'}</text>`;
   for (const m of [12, 36, months]) s += `<circle class="cp" cx="${x(m)}" cy="${y(v[m])}" r="${font * .35}"/><text class="ct" x="${x(m) - font * .7}" y="${y(v[m]) - font * .7}" text-anchor="end">$${Math.round(v[m]).toLocaleString('en-US')}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="--cf:${font}px" role="img" aria-label="$1,000 growing ${rate * 100}% a month for ${months / 12} years would reach $${Math.round(v[months]).toLocaleString('en-US')}"><path class="cw" d="M${v.map((n, i) => `${x(i)} ${y(n)}`).join('L')}"/>${s}</svg>`;
 }

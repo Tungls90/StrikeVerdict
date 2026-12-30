@@ -29,6 +29,7 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     const host = (req.get('host') ?? '').toLowerCase();
+    approvals?.seen(host);
     if (host === `www.${site.host}`) return res.redirect(301, site.origin + (req.originalUrl.startsWith('/') ? req.originalUrl : '/'));
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' });
     // Keeps the temporary Hostinger address and the admin page out of search results.
