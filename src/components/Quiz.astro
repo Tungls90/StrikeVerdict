@@ -1,5 +1,5 @@
 ---
-import { byRule as brokers } from '../data/brokers'; import Logo from './Logo.astro'; import Visit from './Visit.astro';
+import { byRule as brokers } from '../data/brokers'; import Logo from './Logo.astro'; import Alerts from './Alerts.astro'; import Visit from './Visit.astro';
 /* Each answer names a test in src/scripts/quiz.ts. Commission is never part of the result. */
 const steps = [
   { id: 'budget', q: 'How much do you want to start with?', a: [['5', '$5 or less'], ['10', 'About $10'], ['100', '$100 or more']] },
@@ -26,7 +26,7 @@ const data = brokers.map((b) => ({
       <div class="quiz-step" data-step="result" role="group" aria-labelledby="quiz-r" hidden>
         <h3 id="quiz-r" tabindex="-1"></h3>
         {brokers.map((b) => <div class="qres" data-s={b.slug} hidden>
-          <div class="who"><Logo slug={b.slug} /><p><a href={`/reviews/${b.slug}/`}>{b.name}</a>{b.warningCount > 0 ? <a class="flag small" href={`/reviews/${b.slug}/#alerts`}>{b.warningCount} regulator {b.warningCount === 1 ? 'alert' : 'alerts'}</a> : <span class="small soft">No regulator alerts found</span>}</p></div>
+          <div class="who"><Logo slug={b.slug} /><p><a href={`/reviews/${b.slug}/`}>{b.name}</a>{b.warningCount > 0 ? <Alerts b={b} /> : <span class="small soft">No regulator alerts found</span>}</p></div>
           <ul class="pc"></ul><Visit b={b} /></div>)}
         <p id="quiz-also" hidden></p>
         <p class="small soft">Your whole stake is at risk on every trade. We match your answers to broker facts, and commission plays no part.</p>

@@ -23,4 +23,4 @@ That does not make the product legal or protected where you live. Some countries
 
 ## What we do about it
 
-We turn off broker links for visitors from the places in this table. This page is general information and not legal advice, and rules change.
+We turn off broker links for visitors from the places in this table. The country button at the top of each page shows the alerts we found for a country. Choosing another country there changes the information you see, but it does not turn broker links back on. This page is general information and not legal advice, and rules change.

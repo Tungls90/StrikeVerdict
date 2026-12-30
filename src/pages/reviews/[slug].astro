@@ -18,7 +18,7 @@ const tests = [{ label: 'Advertised', pay: `${t.advertised}%`, need: `${breakEve
     <header class="page-head"><div class="rhead"><Logo slug={b.slug} size={76} /><h1>{b.name} review</h1></div><p class="lede">{b.summary}</p><p class="small soft" style="margin-top:var(--s3)">Updated {site.checkedLabel}</p></header>
     <section class="glance" aria-label={`${b.name} at a glance`}>
       <dl><div><dt>Minimum deposit</dt><dd>{money(b.minDeposit)}</dd></div><div><dt>Payout up to</dt><dd>{b.payout}%</dd></div><div><dt>Expiry times</dt><dd>{b.expiry}</dd></div><div><dt>Demo account</dt><dd>{b.demo ? 'Yes' : 'No'}</dd></div>
-        <div class="w"><dt>Licence</dt><dd>{b.regulationShort}</dd></div><div class="w"><dt>Regulator alerts</dt><dd>{b.warningCount > 0 ? <a class="flag" href="#alerts">{b.warningCount} found</a> : 'None found'}</dd></div><div class="w"><dt>Platforms</dt><dd>{b.platforms}</dd></div><div class="w"><dt>Payment methods</dt><dd>{d.methods}</dd></div></dl>
+        <div class="w"><dt>Licence</dt><dd>{b.regulationShort}</dd></div><div class="w"><dt>Regulator alerts</dt><dd>{b.warningCount > 0 ? <a class="flag" href="#alerts" data-alerts={b.slug} data-n={b.warningCount}>{b.warningCount} found</a> : 'None found'}</dd></div><div class="w"><dt>Platforms</dt><dd>{b.platforms}</dd></div><div class="w"><dt>Payment methods</dt><dd>{d.methods}</dd></div></dl>
       <div class="go"><Visit b={b} /><p class="small soft">{b.isAffiliate ? 'Paid link: we may earn a commission. ' : ''}Your whole stake is at risk on every trade.</p></div>
     </section>
     <div class="review">

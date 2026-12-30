@@ -1,5 +1,5 @@
 ---
-import type { ListedBroker } from '../data/brokers'; import Visit from './Visit.astro'; import Logo from './Logo.astro';
+import type { ListedBroker } from '../data/brokers'; import Alerts from './Alerts.astro'; import Visit from './Visit.astro'; import Logo from './Logo.astro';
 interface Props { list: ListedBroker[]; pick?: boolean }
 const { list, pick } = Astro.props;
 ---
@@ -9,7 +9,7 @@ const { list, pick } = Astro.props;
       <div class="who"><Logo slug={b.slug} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft">{b.bestFor}</p>
         {pick && <label class="pick small"><input type="checkbox" value={b.slug} class="cmp-pick" /> Compare<span class="sr"> {b.name}</span></label>}</div></div>
       <div><dl class="facts"><div><dt>Min. deposit</dt><dd>${b.minDeposit}</dd></div><div><dt>Payout up to</dt><dd>{b.payout}%</dd></div><div><dt>Expiry times</dt><dd>{b.expiry}</dd></div></dl>
-        <p class="small soft" style="margin-top:.5rem">Licence: {b.regulationShort}. {b.warningCount > 0 ? <a class="flag" href={`/reviews/${b.slug}/#alerts`}>{b.warningCount} regulator {b.warningCount === 1 ? 'alert' : 'alerts'}</a> : 'No regulator alerts found.'}</p></div>
+        <p class="small soft" style="margin-top:.5rem">Licence: {b.regulationShort}. {b.warningCount > 0 ? <Alerts b={b} /> : 'No regulator alerts found.'}</p></div>
       <div class="actions"><Visit b={b} /><a class="btn btn-quiet" href={`/reviews/${b.slug}/`}>Read review<span class="sr"> of {b.name}</span></a></div>
     </li>
   ))}

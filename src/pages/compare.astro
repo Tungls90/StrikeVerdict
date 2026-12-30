@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'; import PayoutGap from '../components/PayoutGap.astro'; import { brokers, breakEven } from '../data/brokers';
 const labels = ['Regulation', 'Regulator alerts', 'Minimum deposit', 'Payout', 'EUR/USD payout in quiet hours', 'Win rate to break even', 'Expiries', 'Fees', 'Platforms', 'Demo account', 'Copy trading', 'Best for', 'Avoid if'];
-const data = brokers.map((b) => ({ s: b.slug, n: b.name, rows: [
+const data = brokers.map((b) => ({ s: b.slug, n: b.name, w: b.warningCount, rows: [
   b.regulationShort, b.warningCount ? `${b.warningCount} found` : 'None found', `$${b.minDeposit}`,
   b.payout ? `Up to ${b.payout}%` : 'Varies', `${b.d.test.quiet.join('% to ')}%, tested by BinaryOptions.net`, b.payout ? `${breakEven(b.payout).toFixed(1)}% at the highest payout` : 'Depends on the payout shown',
   b.expiry ?? 'Not confirmed', b.feesNote, b.platforms, b.demo ? 'Yes' : 'No', b.copy ? 'Yes' : 'Not reported', b.bestFor, b.avoidIf,
@@ -33,7 +33,7 @@ const data = brokers.map((b) => ({ s: b.slug, n: b.name, rows: [
     hr.append(document.createElement('td')); list.forEach((d) => { const th = cell('th', d.n, 'col'), im = new Image(44, 44); im.src = `/logos/${d.s}.webp`; im.alt = ''; im.className = 'blogo'; th.prepend(im); hr.append(th); });
     labels.forEach((l: string, r: number) => {
       const tr = body.insertRow(); tr.append(cell('th', l, 'row'));
-      list.forEach((d) => { const td = cell('td', d.rows[r]); if (r === 1 && d.rows[r] !== 'None found') td.className = 'flag'; tr.append(td); });
+      list.forEach((d) => { const td = cell('td', d.rows[r]); if (r === 1 && d.rows[r] !== 'None found') { td.className = 'flag'; td.dataset.alerts = d.s; td.dataset.n = d.w; } tr.append(td); });
     });
     // Visit and review buttons sit right under the names, so nobody has to scroll for them.
     const foot = head.insertRow(); foot.append(document.createElement('td'));

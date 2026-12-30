@@ -15,7 +15,7 @@ const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000
 /** @param {{ dist: string, siteUrl: string, adminToken?: string, country: (ip: string) => string | null, store: import('./store.js').Store | null, news?: import('./news.js').News | null, approvals?: import('./approvals.js').Approvals | null }} o */
 export function createApp({ dist, siteUrl, adminToken = '', country, store, news = null, approvals = null }) {
   const app = express(), site = new URL(siteUrl), salt = adminToken || randomBytes(32).toString('hex');
-  const blocked = (req) => restricted.has(country(clientIp(req)) ?? '');
+  const from = (req) => country(clientIp(req)), blocked = (req) => restricted.has(from(req) ?? '');
   // Changes every day, so the address itself is never stored.
   const ipHash = (req) => createHmac('sha256', salt).update(`${new Date().toISOString().slice(0, 10)}|${clientIp(req)}`).digest('hex');
   const sha = (s) => createHash('sha256').update(s).digest();
@@ -45,7 +45,7 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
 
   const api = express.Router();
   api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
-  api.get('/geo', (req, res) => res.json({ restricted: blocked(req) }));
+  api.get('/geo', (req, res) => res.json({ country: from(req), restricted: blocked(req) }));
   api.get('/news/archive', (req, res) => (news ? res.set('Cache-Control', 'public, max-age=600').json({ checked: news.current().checked, items: news.archive() }) : res.status(503).json({ error: 'News is not available right now.' })));
   api.get('/news', (req, res) => (news ? res.set('Cache-Control', 'public, max-age=600').json(news.current()) : res.status(503).json({ error: 'News is not available right now.' })));
   // Before the general parser: Telegram's messages can be longer than a visitor's. Answered at once, or Telegram sends them again.

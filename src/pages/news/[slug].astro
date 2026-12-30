@@ -1,5 +1,5 @@
 ---
-import '../../styles/news.css'; import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import Visit from '../../components/Visit.astro'; import ArticleCards from '../../components/ArticleCards.astro';
+import '../../styles/news.css'; import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import Alerts from '../../components/Alerts.astro'; import Visit from '../../components/Visit.astro'; import ArticleCards from '../../components/ArticleCards.astro';
 import { render } from 'astro:content'; import { articles, ratesFor } from '../../data/articles'; import { articleChart, growthChart } from '../../scripts/article-chart'; import { brokers } from '../../data/brokers'; import { site } from '../../data/site'; import { day } from '../../scripts/news-view';
 export const getStaticPaths = async () => (await articles()).map((a) => ({ params: { slug: a.id }, props: { a } }));
 const { a } = Astro.props, d = a.data, { Content } = await render(a), rates = ratesFor(d);
@@ -18,7 +18,7 @@ const draw = (weeks: number, W: number, H: number, font: number) => (rates ? art
         </figure>
         <article class="prose guide"><Content /><h2>Sources</h2><ul>{d.sources.map(([l, u]) => <li><a href={u} rel="noopener">{l}</a></li>)}</ul><p class="small soft">This article explains what happened. It is not advice to trade, and nobody can know where a price goes next.</p></article>
       </div>
-      <aside class="side"><h2 class="h-small">Broker reviews</h2><ul class="aside-b">{brokers.slice(0, 3).map((b) => <li><Logo slug={b.slug} size={40} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft">Payout up to {b.payout}%</p>{b.warningCount > 0 && <a class="flag small" href={`/reviews/${b.slug}/#alerts`}>{b.warningCount} regulator alerts</a>}</div><Visit b={b} /></li>)}</ul><p class="small soft">We choose these three, and they are not a safety ranking. Your whole stake is at risk.</p><p><a href="/reviews/">See all {brokers.length} reviews</a></p></aside>
+      <aside class="side"><h2 class="h-small">Broker reviews</h2><ul class="aside-b">{brokers.slice(0, 3).map((b) => <li><Logo slug={b.slug} size={40} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft">Payout up to {b.payout}%</p><Alerts b={b} /></div><Visit b={b} /></li>)}</ul><p class="small soft">We choose these three, and they are not a safety ranking. Your whole stake is at risk.</p><p><a href="/reviews/">See all {brokers.length} reviews</a></p></aside>
     </div>
     <section class="amore"><h2>More from {site.name}</h2><ArticleCards limit={3} not={a.id} /><p class="news-links"><a href="/news/">See all news</a></p></section>
   </div>

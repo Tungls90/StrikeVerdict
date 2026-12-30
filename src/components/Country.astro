@@ -1,0 +1,114 @@
+---
+import { countryData } from '../data/countries'; import { brokers } from '../data/brokers';
+---
+<div class="ctry" id="ctry">
+  <button class="btn ctry-btn" type="button" aria-expanded="false" aria-controls="ctry-p" aria-label="Choose your country"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 14.5S3 10 3 6.4a5 5 0 0 1 10 0C13 10 8 14.5 8 14.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><circle cx="8" cy="6.4" r="1.7" fill="currentColor" /></svg><span id="ctry-code"></span><svg class="ctry-v" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+  <div class="ctry-p" id="ctry-p" role="region" aria-label="Rules and alerts by country" hidden>
+    <div class="ctry-say" id="ctry-say" aria-live="polite"></div>
+    <div class="ctry-find" id="ctry-find"><label class="sr" for="ctry-q">Search countries</label><input id="ctry-q" type="search" placeholder="Search countries" autocomplete="off" spellcheck="false" />
+      <button class="ctry-tog" id="ctry-tog" type="button" aria-expanded="true" aria-controls="ctry-w" aria-label="Show the list of countries"><svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button></div>
+    <div class="ctry-w" id="ctry-w"><ul class="ctry-l" id="ctry-l"></ul><p class="small soft ctry-none" id="ctry-none" hidden>No country matches. Check the spelling or type a two-letter code.</p></div>
+  </div>
+</div>
+<script type="application/json" id="ctry-d" is:inline set:html={JSON.stringify({ ...countryData, count: brokers.length })} />
+<script>
+  // Every ISO country code with residents. Names come from the browser, so the page stays light.
+  const CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+  const ALSO: Record<string, string> = { GB: 'uk great britain england scotland wales', US: 'usa america', AE: 'uae', KR: 'korea', CZ: 'czech republic', TR: 'turkey', NL: 'holland' };
+  const KEY = 'sv-country', RULES = '/learn/where-binary-options-are-banned/';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const data: { restricted: string[]; flagged: Record<string, string[]>; names: Record<string, string>; count: number } = JSON.parse($('ctry-d').textContent!);
+  const region = new Intl.DisplayNames(['en'], { type: 'region' }), name = (c: string) => region.of(c) ?? c, the = (c: string) => (/^United /.test(name(c)) ? 'the ' : '') + name(c);
+  const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd');
+  const box = $('ctry'), btn = box.querySelector<HTMLButtonElement>('.ctry-btn')!, panel = $('ctry-p'), say = $('ctry-say'), q = $<HTMLInputElement>('ctry-q'), ul = $('ctry-l');
+  // Visitors can also type a country's name in their own language, or in the country's.
+  const names = (c: string) => [...new Set([...navigator.languages, new Intl.Locale('und', { region: c }).maximize().language])].map((l) => { try { return new Intl.DisplayNames([l], { type: 'region' }).of(c) ?? ''; } catch { return ''; } });
+  const valid = (c: unknown): c is string => typeof c === 'string' && CODES.includes(c);
+  let here: string | null = null, picked: string | null = null, off = false;
+  try { const s = localStorage.getItem(KEY); if (valid(s)) picked = s; } catch { /* storage is blocked: the choice lasts for this page only */ }
+
+  const el = (tag: string, cls: string, ...kids: (string | Node)[]) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+  const link = (text: string, href: string) => { const a = el('a', '', text) as HTMLAnchorElement; a.href = href; return a; };
+  // Flags: country-flag-icons (MIT), in public/flags. The ones in the list load only as they scroll into view.
+  const flag = (c: string, lazy = false) => { const i = new Image(24, 16); i.className = 'ctry-f'; i.alt = ''; if (lazy) i.loading = 'lazy'; i.src = `/flags/${c}.svg`; return i; };
+  const rows = CODES.map((c) => ({ c, n: name(c), find: plain(`${name(c)} ${ALSO[c] ?? ''}`), more: '' })).sort((a, b) => a.n.localeCompare(b.n, 'en')).map((r) => {
+    const b = el('button', '', flag(r.c, true), el('span', '', r.n)) as HTMLButtonElement; b.type = 'button';
+    const f = data.flagged[r.c]?.length;
+    if (data.restricted.includes(r.c)) b.append(el('span', 'ctry-t', 'Restricted')); else if (f) b.append(el('span', 'ctry-t', `${f} flagged`));
+    b.addEventListener('click', () => choose(r.c));
+    const li = el('li', '', b); return { ...r, b, li };
+  });
+
+  function choose(c: string | null) {
+    picked = c === here ? null : c;
+    try { if (picked) localStorage.setItem(KEY, picked); else localStorage.removeItem(KEY); } catch { /* as above */ }
+    draw(); q.value = ''; roll(false); btn.focus({ preventScroll: true });
+  }
+  function draw() {
+    const c = picked ?? here, flagged = c ? data.flagged[c] ?? [] : [], kids: Node[] = [];
+    $('ctry-code').textContent = c ?? ''; btn.querySelector('.ctry-f')?.remove(); if (c) btn.prepend(flag(c)); btn.setAttribute('aria-label', c ? `Country: ${name(c)}. See its rules or change country` : 'Choose your country');
+    rows.forEach((r) => { if (r.c === c) r.b.setAttribute('aria-current', 'true'); else r.b.removeAttribute('aria-current'); });
+    if (!c) kids.push(el('strong', '', 'Where do you live?'), el('p', '', 'Choose a country to see its rules and any alerts about the brokers here.'));
+    else {
+      kids.push(el('strong', '', flag(c), name(c)));
+      if (data.restricted.includes(c)) kids.push(el('p', 'ctry-bad', 'Binary options are banned or restricted for retail clients here. ', link('See the rules', RULES)));
+      if (flagged.length) {
+        const p = el('p', data.restricted.includes(c) ? '' : 'ctry-bad', flagged.length === 1 ? 'One broker is flagged here: ' : `${flagged.length} brokers are flagged here: `);
+        flagged.forEach((s, i) => p.append(i ? ', ' : '', link(data.names[s], `/reviews/${s}/#alerts`))); p.append('.'); kids.push(p);
+      }
+      if (!data.restricted.includes(c)) kids.push(el('p', 'soft', flagged.length ? 'We found no alert from this country about the others. That does not mean they are legal here.' : `We found no alert from this country about the ${data.count} brokers we review. That does not mean they are legal here.`));
+      if (off && here && c !== here) kids.push(el('p', 'soft', `Broker links stay off because you are visiting from ${the(here)}.`));
+      if (picked && here) { const b = el('button', 'ctry-back', `Back to ${name(here)}`) as HTMLButtonElement; b.type = 'button'; b.addEventListener('click', () => { choose(null); }); kids.push(b); }
+    }
+    say.replaceChildren(...kids); marks();
+  }
+  /** Names the visitor's country on every alert link that covers it, and switches broker links off where they are restricted. */
+  function marks() {
+    const c = picked ?? here, flagged = c ? data.flagged[c] ?? [] : [];
+    document.querySelectorAll<HTMLElement>('[data-alerts]').forEach((a) => {
+      const base = (a.dataset.base ??= a.textContent!), hit = flagged.includes(a.dataset.alerts!), n = Number(a.dataset.n);
+      a.textContent = hit ? `Flagged in ${the(c!)}${n > 1 ? `, ${n} alerts in all` : ''}` : base; a.classList.toggle('flag-here', hit); if ('local' in a.dataset) a.hidden = !hit;
+    });
+    // This follows the visitor's real location, not the chosen country. The server blocks these links as well.
+    if (off) document.querySelectorAll<HTMLAnchorElement>('a[href^="/go/"]').forEach((a) => { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.textContent = 'Not available in your country'; });
+  }
+  /** Rolls the list up after a choice, so the answer stands alone. It opens again at the chosen country. */
+  let armed = false;
+  function roll(open: boolean) {
+    $('ctry-w').classList.toggle('shut', !open); $('ctry-tog').setAttribute('aria-expanded', String(open)); q.placeholder = open ? 'Search countries' : 'Choose another country'; armed = false;
+    if (open) filter();
+  }
+  const shut = () => $('ctry-w').classList.contains('shut');
+  /** Puts the current country in the middle of the full list. */
+  function toCurrent() { const li = rows.find((r) => r.c === (picked ?? here))?.li; ul.scrollTop = li ? li.offsetTop - ul.offsetTop - (ul.clientHeight - li.offsetHeight) / 2 : 0; }
+  function filter() {
+    const t = plain(q.value.trim()); let n = 0;
+    rows.forEach((r) => { const ok = !t || r.c.toLowerCase() === t || r.find.startsWith(t) || r.find.includes(' ' + t) || (r.more ||= '|' + names(r.c).map((x) => plain(x).replace(/\s/g, '')).join('|')).includes('|' + t.replace(/\s/g, '')); r.li.hidden = !ok; if (ok) n++; });
+    $('ctry-none').hidden = n > 0; if (t) ul.scrollTop = 0; else toCurrent();
+  }
+  const show = (o: boolean) => {
+    if (o && !ul.children.length) ul.append(...rows.map((r) => r.li));
+    panel.hidden = !o; btn.setAttribute('aria-expanded', String(o));
+    if (!o) return;
+    document.dispatchEvent(new Event('sv:country'));
+    q.value = ''; roll(true); if (matchMedia('(pointer: fine)').matches) q.focus(); // on a phone this would raise the keyboard over the answer
+  };
+  btn.addEventListener('click', () => show(panel.hidden));
+  q.addEventListener('input', () => (shut() ? roll(true) : filter()));
+  q.addEventListener('click', () => { if (shut()) roll(true); });
+  $('ctry-tog').addEventListener('click', () => roll(shut()));
+  // Pointing at the box opens the list too. The pointer must come from outside: rolling up can slide the box under a mouse that has not moved.
+  panel.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !shut()) return; if (!$('ctry-find').contains(e.target as Node)) armed = true; else if (armed) roll(true); });
+  panel.addEventListener('pointerleave', () => (armed = true));
+  q.addEventListener('keydown', (e) => { if (shut() && (e.key === 'ArrowDown' || e.key === 'Enter')) { e.preventDefault(); return roll(true); } if (e.key !== 'Enter') return; e.preventDefault(); const r = q.value.trim() && (rows.find((x) => x.c.toLowerCase() === plain(q.value.trim())) ?? rows.find((x) => ALSO[x.c]?.split(' ').includes(plain(q.value.trim()))) ?? rows.find((x) => x.find.startsWith(plain(q.value.trim()))) ?? rows.find((x) => !x.li.hidden)); if (r) choose(r.c); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { show(false); btn.focus(); } });
+  box.addEventListener('focusout', (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget as Node)) show(false); });
+  document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !box.contains(e.target as Node)) show(false); });
+  document.addEventListener('sv:render', marks);
+  draw();
+  fetch('/api/geo').then((r) => (r.ok ? r.json() : null)).then((g) => {
+    if (!g) return;
+    here = valid(g.country) ? g.country : null; off = !!g.restricted; if (picked === here) picked = null;
+    $('geo').hidden = !off; draw();
+  }).catch(() => {});
+</script>

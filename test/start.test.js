@@ -15,6 +15,6 @@ for (const [name, args] of [['node server.js', [entry]], ['require()', ['-e', `r
   try {
     await new Promise((ok, no) => { const t = setTimeout(() => no(new Error(`no start: ${log}`)), 15000); const on = (d) => { log += d; if (log.includes('running on port')) { clearTimeout(t); ok(); } }; p.stdout.on('data', on); p.stderr.on('data', on); p.on('exit', () => { clearTimeout(t); no(new Error(log)); }); });
     assert.equal((await fetch(`http://localhost:${port}/`)).status, 200);
-    assert.deepEqual(await (await fetch(`http://localhost:${port}/api/geo`, { headers: { 'x-real-ip': '8.8.8.8' } })).json(), { restricted: true });
+    assert.deepEqual(await (await fetch(`http://localhost:${port}/api/geo`, { headers: { 'x-real-ip': '8.8.8.8' } })).json(), { country: 'US', restricted: true });
   } finally { p.kill(); await closed; rmSync(dir, { recursive: true, force: true }); }
 });

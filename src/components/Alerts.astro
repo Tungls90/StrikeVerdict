@@ -1,0 +1,7 @@
+---
+import type { ListedBroker } from '../data/brokers';
+// Country.astro rewrites this link to name the visitor's country when its regulator is one of them.
+interface Props { b: ListedBroker; local?: boolean } // local: shown only when the visitor's country has an alert
+const { b, local } = Astro.props, n = b.warningCount;
+---
+{n > 0 && <a class="flag small" data-alerts={b.slug} data-n={n} data-local={local ? '' : undefined} hidden={local} href={`/reviews/${b.slug}/#alerts`}>{n} regulator {n === 1 ? 'alert' : 'alerts'}</a>}

@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro'; import BrokerList from '../components/BrokerList.astro'; import Types from '../components/Types.astro'; import Quiz from '../components/Quiz.astro'; import PayoutLadder from '../components/PayoutLadder.astro'; import News from '../components/News.astro'; import { articles } from '../data/articles'; import Logo from '../components/Logo.astro'; import Visit from '../components/Visit.astro';
+import Base from '../layouts/Base.astro'; import Alerts from '../components/Alerts.astro'; import BrokerList from '../components/BrokerList.astro'; import Types from '../components/Types.astro'; import Quiz from '../components/Quiz.astro'; import PayoutLadder from '../components/PayoutLadder.astro'; import News from '../components/News.astro'; import { articles } from '../data/articles'; import Logo from '../components/Logo.astro'; import Visit from '../components/Visit.astro';
 import '../styles/home.css';
 import { brokers } from '../data/brokers'; import { site } from '../data/site'; import { topics, listFor } from '../data/topics';
 import { getCollection } from 'astro:content';
@@ -29,7 +29,7 @@ const faq = [
       </div>
     </div>
     <div class="hero-dock" id="dock"><div class="wrap">
-      <ul class="tops">{brokers.slice(0, 3).map((b) => <li><div class="who"><Logo slug={b.slug} size={48} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft">Payout up to {b.payout}%</p>{b.warningCount > 0 ? <a class="flag small" href={`/reviews/${b.slug}/#alerts`}>{b.warningCount} regulator {b.warningCount === 1 ? 'alert' : 'alerts'}</a> : <p class="small soft">No regulator alerts found</p>}</div></div><Visit b={b} /></li>)}</ul>
+      <ul class="tops">{brokers.slice(0, 3).map((b) => <li><div class="who"><Logo slug={b.slug} size={48} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft">Payout up to {b.payout}%</p>{b.warningCount > 0 ? <Alerts b={b} /> : <p class="small soft">No regulator alerts found</p>}</div></div><Visit b={b} /></li>)}</ul>
       <nav class="hero-brokers" aria-label="More broker reviews">{brokers.slice(3).map((b) => <a href={`/reviews/${b.slug}/`}><Logo slug={b.slug} size={36} /><span>{b.name}</span></a>)}</nav>
       <p class="small soft hero-note">We choose the first three, and they are not a safety ranking. Your whole stake is at risk on every trade.</p>
     </div></div>

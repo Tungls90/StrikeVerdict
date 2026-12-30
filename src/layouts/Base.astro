@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { site } from '../data/site'; import Nav from '../components/Nav.astro';
+import { site } from '../data/site'; import Nav from '../components/Nav.astro'; import Country from '../components/Country.astro';
 import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 interface Props { title: string; description: string; crumbs?: [string, string][]; noindex?: boolean; schema?: object }
 const { title, description, crumbs, noindex, schema } = Astro.props;
@@ -31,7 +31,7 @@ const full = path === '/' ? cap : `${cap} | ${site.name}`;
   <header class="site-head"><div class="wrap">
     <a class="logo" href="/"><img src="/favicon.svg" width="32" height="32" alt="" />{site.name}</a>
     <button class="btn menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-    <Nav />
+    <Nav /><Country />
   </div></header>
   <main id="main">
     {crumbs && <nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{crumbs.map(([n, h], i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{n}</span> : <a href={h}>{n}</a>}</li>)}</ol></nav>}
@@ -52,13 +52,7 @@ const full = path === '/' ? cap : `${cap} | ${site.name}`;
     b.addEventListener('click', () => set(!n.classList.contains('open')));
     n.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); b.focus(); } });
-    // The server blocks these links as well; this only explains it up front.
-    fetch('/api/geo').then((r) => (r.ok ? r.json() : null)).then((g) => {
-      if (!g?.restricted) return;
-      document.getElementById('geo')!.hidden = false;
-      const off = () => document.querySelectorAll<HTMLAnchorElement>('a[href^="/go/"]').forEach((a) => { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.textContent = 'Not available in your country'; });
-      off(); document.addEventListener('sv:render', off);
-    }).catch(() => {});
+    document.addEventListener('sv:country', () => set(false));
   </script>
 </body>
 </html>

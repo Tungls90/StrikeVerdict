@@ -1,5 +1,5 @@
 ---
-import { brokers } from '../data/brokers'; import { inProfit, dots } from '../data/odds'; import Logo from './Logo.astro'; import Visit from './Visit.astro';
+import { brokers } from '../data/brokers'; import { inProfit, dots } from '../data/odds'; import Logo from './Logo.astro'; import Alerts from './Alerts.astro'; import Visit from './Visit.astro';
 const list = brokers.filter((b) => b.payout).map((b) => ({ b, quiet: b.d.test.quiet[0], n: inProfit(b.payout!) })).sort((x, y) => y.b.payout! - x.b.payout! || x.b.name.localeCompare(y.b.name));
 ---
 <div class="lad-ctl" id="lad-ctl" hidden>
@@ -10,7 +10,7 @@ const list = brokers.filter((b) => b.payout).map((b) => ({ b, quiet: b.d.test.qu
 <ol class="ladder" id="lad">
   {list.map(({ b, quiet, n }) => (
     <li data-ad={b.payout} data-quiet={quiet}>
-      <div class="who"><Logo slug={b.slug} size={48} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft lad-p">Payout up to {b.payout}%</p></div></div>
+      <div class="who"><Logo slug={b.slug} size={48} /><div><a href={`/reviews/${b.slug}/`}>{b.name}</a><p class="small soft lad-p">Payout up to {b.payout}%</p><Alerts b={b} local /></div></div>
       <svg class="dots" viewBox="0 0 50 2" aria-hidden="true"><path class="d-in" d={dots(0, n)} /><path class="d-out" d={dots(n, 100)} /><path class="d-hole" d={dots(n, 100)} /></svg>
       <p class="lad-n"><b>{n}</b><span>of 100 in profit</span></p>
       <Visit b={b} />

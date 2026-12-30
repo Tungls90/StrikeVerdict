@@ -27,7 +27,7 @@ test('every broker link goes to its own address', async () => {
 });
 test('restricted countries never reach a broker', async () => {
   for (const headers of [{ 'x-real-ip': '2.2.2.2' }, { 'x-real-ip': '::ffff:2.2.2.2' }, { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }]) assert.equal((await call('/go/deriv', { headers })).headers.location, '/restricted/');
-  assert.deepEqual((await call('/api/geo', { headers: { 'x-real-ip': '2.2.2.2' } })).json, { restricted: true }); assert.deepEqual((await call('/api/geo', { headers: { 'x-real-ip': '1.1.1.1' } })).json, { restricted: false });
+  assert.deepEqual((await call('/api/geo', { headers: { 'x-real-ip': '2.2.2.2' } })).json, { country: 'DE', restricted: true }); assert.deepEqual((await call('/api/geo', { headers: { 'x-real-ip': '1.1.1.1' } })).json, { country: 'VN', restricted: false });
 });
 test('unknown links go to the broker list', async () => { for (const s of ['__proto__', 'constructor', '_readme', 'nope']) assert.equal((await call(`/go/${s}`)).headers.location, '/brokers/'); });
 test('bad reports are refused', async () => {
