@@ -20,6 +20,7 @@ function setup(t, { pulls = [pull()], files = article, options = {}, fail = {} }
     if (u === 'https://strikeverdict.com/api/geo') { if (world.real) a.seen('strikeverdict.com'); else a.seen('x.hostingersite.com'); return json({}); }
     const path = u.replace(`https://api.github.com/repos/${repo}/`, ''); assert.notEqual(path, u, `unexpected address ${u}`);
     calls.push({ to: 'gh', name: `${method} ${path.split('?')[0]}`, data: o.body && JSON.parse(o.body), auth: o.headers.authorization });
+    if (world.fail.read) return json({}, world.fail.read);
     if (method !== 'GET') return world.fail.gh ? json({}, world.fail.gh) : json({});
     return json(path.startsWith('pulls?') ? world.pulls : path.includes('/files') ? world.files : world.one);
   };
@@ -67,7 +68,7 @@ test('a pull request that touches other files has no publish button', async (t) 
 test('a failed publish keeps the article waiting', async (t) => {
   const s = setup(t, { fail: { gh: 401 } }); await s.a.check(); await s.press('ok'); assert.match(s.texts().at(-1), /không nhận khóa/); s.world.fail.gh = 0; await s.press('ok'); assert.equal(s.sent(MERGE).length, 2); assert.match(s.texts().at(-1), /Đã duyệt/);
 });
-test('a message that Telegram refused is sent again later', async (t) => { const s = setup(t, { fail: { sendMessage: true } }); await s.a.check(); s.world.fail.sendMessage = false; await s.a.check(); assert.equal(s.sent('sendMessage').length, 2); await s.press('ok'); assert.equal(s.sent(MERGE).length, 1); });
+test('a message that Telegram refused is sent again later', async (t) => { const s = setup(t, { fail: { sendMessage: true } }); await s.a.check(); s.world.fail.sendMessage = false; await s.a.check(); assert.equal(s.sent('sendMessage').filter((c) => c.data.reply_markup).length, 2); await s.press('ok'); assert.equal(s.sent(MERGE).length, 1); });
 test('a restart in the middle of a decision does not lose the article', async (t) => { const s = setup(t); await s.a.check(); s.a.db.exec("UPDATE articles SET state = 'working', changed = 1"); await s.a.check(); await s.press('ok'); assert.equal(s.sent(MERGE).length, 1); });
 test('a decision made on GitHub is noticed', async (t) => { const s = setup(t); await s.a.check(); s.world.pulls = []; s.world.one = { merged: true, state: 'closed' }; await s.a.check(); await s.press('ok'); assert.equal(s.sent(MERGE).length, 0); assert.equal(s.sent('editMessageReplyMarkup').length, 1); });
 test('a reply becomes a comment on the right article', async (t) => {
@@ -89,4 +90,9 @@ test('a preview copy of the site leaves the bot alone', async (t) => {
   s.world.real = true; await s.a.check(); await s.a.check(); assert.equal(s.sent('setWebhook').length, 1); assert.equal(s.sent('sendMessage').length, 1);
 });
 test('the bot registers with Telegram until it works', async (t) => { const s = setup(t, { fail: { setWebhook: true } }); await s.a.check(); s.world.fail.setWebhook = false; await s.a.check(); await s.a.check(); assert.equal(s.sent('setWebhook').length, 2); });
+test('the owner hears about a bad key once, and on /start', async (t) => {
+  const s = setup(t, { fail: { read: 401 } }); await s.a.check(); await s.a.check(); assert.equal(s.texts().length, 1); assert.match(s.texts()[0], /không nhận khóa GITHUB_TOKEN/); await s.write('/start'); assert.match(s.texts().at(-1), /401/); assert.equal(s.texts().length, 2);
+  s.world.fail.read = 403; await s.a.check(); assert.match(s.texts().at(-1), /chưa đủ quyền/);
+  s.world.fail.read = 0; await s.write('/start'); assert.equal(s.sent('sendDocument').length, 1); assert.match(s.texts().at(-1), /sẵn sàng.*Bài mới: Euro/);
+});
 test('the summary is plain text', () => assert.equal(plain('## Tiêu đề\n- [ECB](https://ecb.europa.eu/a) nói **rõ**\n<b>x</b>\n🤖 Generated with [C](https://c.test)'), 'Tiêu đề\n• ECB: https://ecb.europa.eu/a nói rõ\nx'));

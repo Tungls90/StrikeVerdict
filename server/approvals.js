@@ -15,7 +15,7 @@ export const plain = (body) => (body ?? '').replace(/\r/g, '').replace(/!\[[^\]]
 export class Approvals {
   /** @param {{ dir: string, dist: string, siteUrl: string, repo: string, botToken: string, ownerId?: string, githubToken?: string, fetch?: typeof fetch }} o */
   constructor({ dir, dist, siteUrl, repo, botToken, ownerId = '', githubToken = '', fetch: get = fetch }) {
-    Object.assign(this, { dist, site: new URL(siteUrl).origin, repo, botToken, githubToken, get, owner: /^\d+$/.test(ownerId) ? Number(ownerId) : null, busy: false, onSite: false, hooked: false });
+    Object.assign(this, { dist, site: new URL(siteUrl).origin, repo, botToken, githubToken, get, owner: /^\d+$/.test(ownerId) ? Number(ownerId) : null, running: null, problem: '', onSite: false, hooked: false });
     this.secret = createHmac('sha256', botToken).update('strikeverdict-webhook').digest('hex');
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     this.db = new DatabaseSync(join(dir, 'approvals.db'));
@@ -24,7 +24,8 @@ export class Approvals {
       CREATE TABLE IF NOT EXISTS articles (pr INTEGER NOT NULL, sha TEXT NOT NULL, title TEXT NOT NULL, slug TEXT, message INTEGER, state TEXT NOT NULL DEFAULT 'pending', changed INTEGER NOT NULL, PRIMARY KEY (pr, sha));`);
   }
 
-  start() { this.check(); this.timer = setInterval(() => this.check(), EVERY); this.timer.unref(); return this; }
+  // The first look waits until the new server answers visitors after a deploy.
+  start() { this.first = setTimeout(() => this.check(), 15e3); this.first.unref(); this.timer = setInterval(() => this.check(), EVERY); this.timer.unref(); return this; }
   /** Hostinger also runs a copy of the site for every pull request. Only the copy that visitors of the real address reach may use the bot. */
   async isSite() {
     if (!this.onSite) await this.get(`${this.site}/api/geo`, { signal: AbortSignal.timeout(20000) }).catch(() => {}); // reaches this server only if it is the real site: see seen()
@@ -32,7 +33,7 @@ export class Approvals {
     return this.onSite;
   }
   seen(host) { if (host === new URL(this.site).host) this.onSite = true; }
-  close() { clearInterval(this.timer); this.db.close(); }
+  close() { clearTimeout(this.first); clearInterval(this.timer); this.db.close(); }
 
   isTelegram(header) { const a = Buffer.from(header ?? ''), b = Buffer.from(this.secret); return a.length === b.length && timingSafeEqual(a, b); }
 
@@ -58,16 +59,23 @@ export class Approvals {
   hideButtons(a) { return a.message ? this.telegram('editMessageReplyMarkup', { chat_id: this.owner, message_id: a.message, reply_markup: { inline_keyboard: [[this.link(a.pr)]] } }).catch(() => {}) : null; }
   link(pr) { return { text: 'Xem trên GitHub', url: `https://github.com/${this.repo}/pull/${pr}` }; }
 
-  async check() {
-    if (this.busy) return;
-    this.busy = true;
+  /** Looks for work once, and tells the owner about a new problem instead of failing silently. */
+  check({ quiet = false } = {}) {
+    return (this.running ??= this.look().finally(() => { this.running = null; })).then(async (problem) => {
+      const fresh = problem && problem !== this.problem; this.problem = problem;
+      if (fresh && !quiet && this.owner && this.onSite) await this.say(problem).catch(() => {});
+      return problem;
+    });
+  }
+  async look() {
     try {
-      if (!(await this.isSite()) || !this.owner) return;
+      if (!(await this.isSite()) || !this.owner) return '';
       // A restart in the middle of a decision would otherwise leave the article stuck.
       this.db.prepare("UPDATE articles SET state = 'pending' WHERE state = 'working' AND changed < ?").run(Date.now() - STUCK);
       // Anyone can open a pull request on a public repo. Only branches of this repo, opened by its owner, count.
       const open = (await this.github('pulls?state=open&base=main&per_page=100')).filter((p) => p.head.repo?.full_name === this.repo && p.user.login === this.repo.split('/')[0] && p.head.ref.startsWith('article/') && !p.draft);
-      for (const p of open) if (!this.row(p.number, p.head.sha)) await this.offer(p).catch((e) => console.error(`Telegram approvals: ${e.message}`));
+      let problem = '';
+      for (const p of open) if (!this.row(p.number, p.head.sha)) await this.offer(p).catch((e) => { console.error(`Telegram approvals: ${e.message}`); problem = `Có bài mới nhưng tôi chưa gửi được. Bạn xem trên GitHub: https://github.com/${this.repo}/pull/${p.number}`; });
       for (const a of this.db.prepare("SELECT * FROM articles WHERE state = 'pending'").all()) {
         const now = open.find((p) => p.number === a.pr);
         if (now?.head.sha === a.sha) continue;
@@ -78,7 +86,13 @@ export class Approvals {
         if (a.slug && existsSync(join(this.dist, 'news', a.slug, 'index.html'))) { if (this.move(a, a.state, 'live')) await this.say(`Bài đã lên web:\n${this.site}/news/${a.slug}/`); }
         else if (a.state === 'merged' && Date.now() - a.changed > SLOW_DEPLOY && this.move(a, 'merged', 'late')) await this.say(`Bài "${a.title}" đã duyệt hơn 20 phút mà chưa thấy trên web. Bạn mở Claude nhờ kiểm tra giúp nhé.`);
       }
-    } catch (e) { console.error(`Telegram approvals: ${e.message}`); } finally { this.busy = false; }
+      return problem;
+    } catch (e) {
+      console.error(`Telegram approvals: ${e.message}`);
+      return e.status === 401 ? 'GitHub không nhận khóa GITHUB_TOKEN (lỗi 401). Khóa có thể bị dán thiếu hoặc đã hết hạn. Bạn tạo khóa mới rồi thay trong Hostinger nhé.'
+        : e.status === 403 || e.status === 404 ? `Khóa GITHUB_TOKEN chưa đủ quyền (lỗi ${e.status}). Khóa cần chọn kho StrikeVerdict, và quyền Contents, Pull requests để Read and write.`
+        : `Tôi chưa đọc được bài trên GitHub (${e.status ? `lỗi ${e.status}` : 'không có trả lời'}). Tôi sẽ tự thử lại sau vài phút.`;
+    }
   }
 
   async offer(p) {
@@ -135,8 +149,9 @@ export class Approvals {
   }
 
   async note(m) {
-    if (m.text.startsWith('/')) return this.say('Bot đã sẵn sàng. Có bài mới tôi sẽ gửi vào đây.');
-    const waiting = this.db.prepare("SELECT * FROM articles WHERE state = 'pending' ORDER BY pr").all(), to = m.reply_to_message?.message_id;
+    const problem = m.text.startsWith('/') && (await this.check({ quiet: true })), waiting = this.db.prepare("SELECT * FROM articles WHERE state = 'pending' ORDER BY pr").all();
+    if (m.text.startsWith('/')) return this.say(problem || `Bot đã sẵn sàng và đọc được GitHub${this.githubToken ? '' : ', nhưng chưa có khóa GITHUB_TOKEN nên chưa có nút Đăng'}. ${waiting.length ? `Đang chờ bạn duyệt: ${waiting.map((a) => `"${a.title}"`).join(', ')}.` : 'Hiện không có bài nào đang chờ.'}`);
+    const to = m.reply_to_message?.message_id;
     const a = to ? waiting.find((x) => x.message === to) : waiting.length === 1 ? waiting[0] : null;
     if (!a) return this.say(waiting.length ? 'Bạn trả lời ngay dưới tin nhắn của bài cần sửa, để tôi biết là bài nào.' : 'Hiện không có bài nào đang chờ duyệt.');
     if (!this.githubToken) return this.say('Chưa có khóa GitHub, nên bạn viết yêu cầu sửa trên GitHub giúp nhé.');
