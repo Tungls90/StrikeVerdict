@@ -11,9 +11,10 @@ function fit(c: HTMLCanvasElement) {
   x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
   return { x, w, h };
 }
+const textLeft = () => { const c = document.querySelector<HTMLElement>('.hero-copy')!; return c.offsetLeft; };
 const strike = (x: CanvasRenderingContext2D, w: number, y: number) => {
   x.globalAlpha = 1; x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke();
-  x.font = '580 15px "Archivo Variable", Arial'; const tw = x.measureText('Break even').width, tx = (w - Math.min(w - 40, 1216)) / 2;
+  x.font = '580 15px "Archivo Variable", Arial'; const tw = x.measureText('Break even').width, tx = textLeft();
   x.fillStyle = GROUND; x.fillRect(tx - 8, y - 14, tw + 16, 28); x.fillStyle = INK; x.fillText('Break even', tx, y + 5);
 };
 
@@ -26,11 +27,11 @@ function drawHero(upto: number) {
   shown = upto;
   const { x, w, h } = fit(hc), dock = $('dock').offsetHeight, narrow = w <= 860, H = h - dock;
   hc.parentElement!.style.setProperty('--dock', dock + 'px');
-  const copy = hc.parentElement!.querySelector<HTMLElement>('.hero-copy')!, last = copy.lastElementChild as HTMLElement;
-  // The strike line always clears the buttons, whatever the window height.
-  const y0 = narrow ? H - 105 : Math.max(H * .72, copy.offsetTop + last.offsetTop + last.offsetHeight + 46), unit = narrow ? 2.8 : (H - y0) / 31;
+  const copy = hc.parentElement!.querySelector<HTMLElement>('.hero-copy')!, bottom = Math.max(...[...copy.children].map((e) => (e as HTMLElement).offsetTop + (e as HTMLElement).offsetHeight)) + copy.offsetTop;
+  // The paths fill the space between the copy and the brokers, and the strike line always leaves room for the count above it.
+  const y0 = narrow ? H - 105 : Math.max(bottom + (H - bottom) * .35, bottom + 100), unit = narrow ? 2.8 : (H - y0) / 37;
   // On wide screens the paths stop inside the text column, so the two counts sit beside their ends.
-  const end = narrow ? w - 16 : (w + Math.min(w - 40, 1216)) / 2 - 150;
+  const end = narrow ? w - 16 : copy.offsetLeft + copy.offsetWidth - 150;
   hc.parentElement!.style.setProperty('--end-x', end + 22 + 'px'); hc.parentElement!.style.setProperty('--end-y', y0 + 'px');
   const X = (t: number) => (t / T) * end, Y = (v: number) => y0 - v * unit;
   const whole = Math.floor(upto), part = upto - whole;
