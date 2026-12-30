@@ -245,3 +245,7 @@ textarea { min-height: 8rem; resize: vertical; }
 /* A switched-off broker link says more than the button it replaces, so it may wrap. */
 a.btn-visit[aria-disabled=true] { white-space: normal; font-size: 1rem; font-weight: 560; max-width: 11rem; }
 .who a.flag { color: var(--below); font-size: .925rem; font-stretch: 100%; font-weight: 560; line-height: 1.5; } .who a.flag-here { font-weight: 680; }
+.vs { min-width: 0; table-layout: fixed; } .vs td, .vs th { overflow-wrap: break-word; vertical-align: top; } .vs th[scope=row] { width: 24%; } .vs .vs-g { padding-top: var(--s5); font-size: 1.15rem; color: var(--text); text-align: left; }
+.vs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); margin-top: var(--s4); max-width: 68rem; } .vs-2 > div > * + * { margin-top: .7rem; }
+@media (max-width: 640px) { .cmp.vs thead th { font-size: .95rem; font-stretch: 100%; } .vs-2 { grid-template-columns: 1fr; } .vs { font-size: .92rem; } .vs td, .vs th { padding-inline: .4rem; } .vs .btn-visit { padding-inline: .7rem; } .vs .vn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.as-is, .as-is .chip { text-transform: none; }

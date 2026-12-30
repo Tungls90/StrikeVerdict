@@ -1,5 +1,7 @@
 ---
 title: Stake size and losing streaks
+seoTitle: "Binary options money management: stake size and streaks"
+seoDescription: "How much to risk on each trade, how long losing streaks get and why doubling your stake after a loss empties accounts."
 description: Why doubling after a loss empties accounts
 order: 6
 updated: 29 December 2026

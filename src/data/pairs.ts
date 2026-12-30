@@ -1,0 +1,23 @@
+import { brokers } from './brokers';
+/* Pages that answer "X vs Y". Only pairs people search for. The numbers on each page come from brokers.ts and details.ts;
+   only `answer` is written by hand, so read it again when a broker's facts change. */
+const raw: [a: string, b: string, answer: string][] = [
+  ['quotex', 'pocket-option', 'Quotex paid more in busy hours and is the simpler of the two. Pocket Option costs less to open, lists about twice as many assets and works with MetaTrader. Neither has a recognised regulator, so that should weigh more than two or three points of payout.'],
+  ['quotex', 'iq-option', 'Payouts are close, so look at costs and contracts. Quotex has no standard withdrawal fee. IQ Option charges after the first withdrawal each month, but it lets you sell many trades early and hold them for up to a month. Its CySEC licence does not cover binary options accounts.'],
+  ['quotex', 'olymptrade', 'Quotex paid more in busy hours, and the two were level in quiet ones. Olymp Trade has a reported Vanuatu licence and a private dispute body behind it, which is thin cover but more than Quotex offers. Copy trading is only on Quotex.'],
+  ['binomo', 'quotex', 'Quotex paid more at every hour testers checked and has no standard withdrawal fee. Binomo can charge 10% on a second withdrawal within 24 hours in some countries. In its favour, Binomo belongs to a private dispute body, so there is somewhere to complain.'],
+  ['pocket-option', 'olymptrade', 'Tested payouts were almost the same. Pocket Option adds copy trading, MetaTrader and more assets from a smaller deposit. Olymp Trade has fewer regulator alerts, a reported Vanuatu licence and trades that can last most of a day.'],
+  ['pocket-option', 'iq-option', 'Pocket Option is cheaper to withdraw from and starts at $5. IQ Option paid slightly more in busy hours, and its trades can run for up to a month instead of four hours. Both have alerts from several regulators, and neither gives a binary options client strong protection.'],
+  ['deriv', 'pocket-option', 'The main difference is oversight. Deriv publishes several government licences and we found no regulator alert that names it. Pocket Option has no recognised licence, and we found alerts from seven authorities. Pocket Option has more assets and withdrawals without a reported fee.'],
+  ['deriv', 'iq-option', 'Deriv is licensed in several offshore places and we found no alert that names it. IQ Option has a stronger licence on paper, from CySEC, but it does not cover binary options. IQ Option paid slightly more in tests and is easier to learn. Deriv has more contracts and longer expiries.'],
+  ['binomo', 'pocket-option', 'Pocket Option paid more in tests, starts at $5 instead of $10 and has more assets. Binomo has fewer regulator alerts and a private dispute body. If you withdraw often, note that Binomo can charge 10% on a second withdrawal in a day in some countries.'],
+  ['iq-option', 'olymptrade', 'Olymp Trade has no withdrawal fee of its own, while IQ Option charges after the first withdrawal each month. IQ Option paid slightly more in busy hours and offers trades of up to a month. Both have regulator alerts, and neither has a strong licence for binary options.'],
+  ['binomo', 'olymptrade', 'Olymp Trade paid more in tests and has no withdrawal fee of its own. Binomo has copy trading and more payment methods. Both belong to the same private dispute body, and that is not the same as a government licence.'],
+  ['binomo', 'iq-option', 'IQ Option paid more in tests, and its trades can last up to a month, against one hour at Binomo. Binomo has copy trading and more local payment methods. Both can charge you for withdrawing often, so plan to take money out in one go.'],
+  ['closeoption', 'pocket-option', 'For a small account Pocket Option pays far more: CloseOption gives its best rates only to balances of $50,000 or more. CloseOption offers trades of up to a month, while Pocket Option stops at four hours. The CFTC has listed both on its RED List.'],
+];
+const get = (s: string) => { const b = brokers.find((x) => x.slug === s); if (!b) throw new Error(`Unknown broker ${s} in pairs.ts`); return b; };
+export const pairs = raw.map(([a, b, answer]) => ({ slug: `${a}-vs-${b}`, a: get(a), b: get(b), answer }));
+export const pairFor = (x: string, y: string) => pairs.find((p) => (p.a.slug === x && p.b.slug === y) || (p.a.slug === y && p.b.slug === x));
+/** The two-word spelling is the one people type into a search box. */
+export const known = (b: { slug: string; name: string }) => (b.slug === 'olymptrade' ? 'Olymp Trade' : b.name);

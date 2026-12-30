@@ -5,7 +5,7 @@ export const getStaticPaths = async () => (await articles()).map((a) => ({ param
 const { a } = Astro.props, d = a.data, { Content } = await render(a), rates = ratesFor(d);
 const draw = (weeks: number, W: number, H: number, font: number) => (rates ? articleChart(d.pair!, rates, { weeks, W, H, font, events: d.events, levels: d.levels }) : growthChart(d.growth!, 60, W, H, font));
 ---
-<Base title={d.title} description={d.description} crumbs={[['News', '/news/'], [d.title, `/news/${a.id}/`]]} schema={{ '@type': 'NewsArticle', headline: d.title, description: d.description, datePublished: d.date, dateModified: d.date, author: { '@type': 'Organization', name: site.name, url: site.url }, publisher: { '@type': 'Organization', name: site.name }, mainEntityOfPage: `${site.url}/news/${a.id}/`, image: `${site.url}/og.png` }}>
+<Base title={d.title} description={d.description} crumbs={[['News', '/news/'], [d.title, `/news/${a.id}/`]]} schema={{ '@type': 'NewsArticle', headline: d.title, description: d.description, datePublished: d.date, dateModified: d.date, author: { '@type': 'Organization', name: site.name, url: site.url }, mainEntityOfPage: `${site.url}/news/${a.id}/`, image: `${site.url}/og.png` }}>
   <div class="wrap">
     <header class="page-head"><h1 class="ahead">{d.title}</h1><p class="lede">{d.description}</p><p class="soft small" style="margin-top:var(--s3)">By {site.name}, <time datetime={d.date}>{day(d.date)}</time></p></header>
     <div class="review story">

@@ -4,7 +4,7 @@ export type Details = {
   test: { advertised: number; busy: [number, number]; quiet: [number, number] };
   accounts: string[]; tiers?: [name: string, deposit: string, gets: string][];
   markets: string[]; payouts: string[]; expiry: string[]; platform: string[];
-  payments: string[]; methods: string; bonuses: string[]; support: string[];
+  payments: string[]; /** One-line answer to "how long do withdrawals take?" */ wait: string; methods: string; bonuses: string[]; support: string[];
   verdict: string[]; faq: [q: string, a: string][];
 };
 
@@ -16,6 +16,7 @@ export const details: Record<string, Details> = {
     payouts: ['Deriv prices each contract from its odds of winning. A 200% payout is a long shot, not a better deal.', 'Besides rise/fall, you can trade touch/no touch, ends between, stays between, Asians and lookbacks.'],
     expiry: ['Contracts last from 15 seconds to 365 days, the widest range in this group. It is one of the few brokers here where you can trade a view that takes weeks to play out.'],
     platform: ['Deriv Trader is the main options platform, with more than 20 indicators and four chart types. DBot lets you build an automated strategy by dragging blocks, with no code.', 'Not every options contract is available in the mobile apps, so check that yours is before you rely on a phone.'],
+    wait: 'Card withdrawals are reported to take up to one working day after approval, and e-wallets are similar.',
     payments: ['The minimum deposit is $5, though some methods set their own minimum. Card withdrawals are reported to take up to one working day after approval. E-wallets are similar.'],
     methods: 'Visa, Mastercard, instant bank transfer, Neteller, FasaPay, Bitcoin and others by country',
     bonuses: ['We found no deposit bonus in the reviews we read. That is a good sign, because there is no turnover rule to block a withdrawal.'],
@@ -31,6 +32,7 @@ export const details: Record<string, Details> = {
     payouts: ['Olymptrade calls its product "fixed time trades". It works like any high/low binary option: you win a set percentage or lose the stake.', 'InZone contracts advertise up to 110% if the price stays inside a range. The windows last 15 seconds to a minute, so treat them as long shots.'],
     expiry: ['Trades run from 5 seconds to 23 hours. There is nothing for multi-day views.'],
     platform: ['The web platform is simple, with basic indicators and time frames from 5 seconds to a month. The Android and iOS apps offer the same tools.', 'There is no MetaTrader and no copy trading.'],
+    wait: 'Card withdrawals are reported to take one to three business days. Crypto depends on the network.',
     payments: ['Card withdrawals are reported to take one to three business days. Crypto depends on the network.'],
     methods: 'Visa, Mastercard, Skrill, Neteller, Bitcoin, Ethereum and others by country',
     bonuses: ['Deposit bonuses of up to 100% appear from time to time. The turnover terms are shown inside the platform, so read them before you tick the box, or decline.'],
@@ -46,6 +48,7 @@ export const details: Record<string, Details> = {
     payouts: ['Binary and digital options pay up to 95%, and the figure appears on the ticket. Many trades can be sold before expiry, which limits a loss but also cuts a win.'],
     expiry: ['Expiries run from 60 seconds to one month. IQ Option also promotes "blitz" options that last seconds. At that length, price moves are close to random.'],
     platform: ['The platform is the main reason people choose IQ Option. It runs on the web, desktop and mobile, with strong charts and several charts on one screen.', 'There is no MetaTrader.'],
+    wait: 'Requests take about one business day to process. Cards and bank wires can then take up to ten business days to arrive.',
     payments: ['Requests take about one business day to process. Cards and bank wires can take up to ten business days to arrive.'],
     methods: 'Visa, Mastercard, bank wire, Skrill, Neteller and others by country',
     bonuses: ['Offers depend on your region. BinaryOptions.net says they often come with strict wagering rules, so read the terms or decline.'],
@@ -60,6 +63,7 @@ export const details: Record<string, Details> = {
     payouts: ['At busy hours, BinaryOptions.net saw EUR/USD pay almost exactly the advertised 92%.', 'Express trades join several predictions and advertise up to 218%. Every prediction must win, so the odds fall fast.'],
     expiry: ['Trades last from 3 seconds to 4 hours. The shortest ones are guesses on noise, and no form of analysis gives you a dependable edge at that length.'],
     platform: ['The web platform has more than 30 indicators and 14 time frames, plus copy trading, signals and tournaments. MT4 and MT5 are offered for forex and not for binary options.', 'An "AI trading" feature opens trades for you. Its logic is not explained, so we would leave it off.'],
+    wait: 'They are reported to take from a few minutes to three days. The minimum is $10.',
     payments: ['Withdrawals start from $10. They are reported to take from a few minutes to three days. You normally withdraw through the method you used to deposit.'],
     methods: 'Visa, Mastercard, Skrill, Neteller, bank wire, Bitcoin, Tether and many other coins',
     bonuses: ['DayTrading.com tested the 50% bonus: a $50 deposit gave $25 extra and needed $1,250 of trading before bonus profits could be withdrawn.', 'At normal payouts, that much trading would be expected to cost more than the bonus is worth. You can decline it.'],
@@ -75,6 +79,7 @@ export const details: Record<string, Details> = {
     payouts: ['The advertised 98% is a ceiling for certain pairs at busy hours. The same pair can pay 80% at night, so look at the ticket before every trade.', 'Only up/down contracts are offered.'],
     expiry: ['Trades run from 5 seconds to 4 hours.'],
     platform: ['The browser platform is light and quick, with common indicators such as RSI, MACD and Bollinger Bands. There is an Android app. On an iPhone you use the mobile website.', 'There is no MetaTrader.'],
+    wait: 'Standard accounts are reported to wait about 48 hours, and the client agreement allows up to seven days. Verify your identity early, because the first withdrawal needs it.',
     payments: ['Withdrawals start from about $10, or $50 and up for some coins. Standard accounts are reported to wait about 48 hours. The client agreement allows up to seven days.', 'You will need to verify your identity before the first withdrawal. Do it on day one, so it cannot be used as a reason to delay.'],
     methods: 'Visa, Mastercard, bank transfer, e-wallets, Bitcoin, Ethereum, Tether',
     bonuses: ['Bonuses are offered at each tier. Ask for the turnover figure in dollars before you accept one.'],
@@ -90,6 +95,7 @@ export const details: Record<string, Details> = {
     payouts: ['The everyday ceiling is 90%, lower than most rivals here. A 99% figure is linked to a product offered to some VIP clients.'],
     expiry: ['Fixed time trades run from one minute to one hour. A separate product lasts five seconds.'],
     platform: ['The web platform and apps are easy to use, with about 15 indicators and an economic calendar. There is no MetaTrader.', 'Non-stop mode keeps several trades open at once. It also makes it easier to lose track of your total risk.'],
+    wait: 'It depends on the account. Gold accounts, from $500, are told to expect up to 24 hours and VIP accounts, from $1,000, up to 4 hours. We found no published time for Standard accounts.',
     payments: ['Binomo supports more than 100 payment methods across regions. A $30 fee for inactive accounts is reported.', 'The trap is frequency: in some countries a second withdrawal within 24 hours is reported to cost 10%. Take your money out in one go.'],
     methods: 'Visa, Mastercard, Skrill, Google Pay, local banks and crypto by country',
     bonuses: ['Bonuses run from 100% on Standard to 300% on Prestige. The larger the bonus, the more you must trade before you can withdraw it.'],
@@ -104,6 +110,7 @@ export const details: Record<string, Details> = {
     payouts: ['European-style contracts pay up to 85%. American-style contracts pay up to 100% and can be closed early, but closing early is reported to cost a 40% commission.'],
     expiry: ['Contracts last from one minute to seven days.'],
     platform: ['This is the choice for people who already know MT4: a plugin adds binary contracts to it. MT5 is available, but not for binary contracts.', 'A web platform and mobile apps cover the basics.'],
+    wait: 'Often about 30 minutes to process, but most methods cost 1% to 4% plus a fixed charge.',
     payments: ['Withdrawals are processed quickly, often within about 30 minutes, but most methods cost 1% to 4% plus a fixed charge. On a small account that matters more than the payout.'],
     methods: 'Visa, Mastercard, bank wire, Volet, Perfect Money, Bitcoin',
     bonuses: ['The 100% deposit match starts at $100. The deposit you use for it is locked until you meet the trading volume or cancel the bonus.'],
@@ -119,6 +126,7 @@ export const details: Record<string, Details> = {
     payouts: ['This is the widest gap between advert and reality in the group. In quiet hours, a small account would need to win about six trades in ten just to break even.', 'DayTrading.com reports crypto pairs paying as little as 40%.'],
     expiry: ['Contracts run from 30 seconds to one month. That is the main reason to consider CloseOption.'],
     platform: ['TradeRoom runs in a browser, with no app. It is basic, with six analysis tools and time frames up to one minute. A BinaryOptions.net reviewer found the charts slow.'],
+    wait: 'We found no reliable figure. When BinaryOptions.net asked support about withdrawals, the question was not resolved. Test a small withdrawal first.',
     payments: ['Crypto and most e-wallets are free. PayPal costs 5% to deposit and 10% to withdraw, and a bank wire costs $100 to $300.', 'An account left idle for 90 days can be archived, with a $10 fee to reopen it.'],
     methods: 'Bitcoin, Ethereum, Tether, PayPal, cards, bank wire',
     bonuses: ['Taking the bonus is reported to block every withdrawal until you have traded 20 times your deposit. Deposit $100 and you must stake $2,000 first. Leave the box empty.', 'Weekly contests are also reported to need a $500 balance.'],
@@ -134,6 +142,7 @@ export const details: Record<string, Details> = {
     payouts: ['The ceiling is 86% on EUR/USD, and lower on metals and crypto. DayTrading.com reports those at around 60%, which needs a 62.5% win rate.'],
     expiry: ['Contracts run from one minute to 48 hours.'],
     platform: ['The web platform offers one-click trading and more than 65 tools and indicators.', 'BinaryOptions.net reported problems in its latest tests: charts that would not load on the demo, and MT4 orders refused although the account had enough money. Try the demo before you pay in.'],
+    wait: 'Payments are reported to take one to three days. Cards and bank methods carry a fee.',
     payments: ['Cards are reported to cost 3% to 4.5% to withdraw and bank methods up to 1.5%. Payments take one to three days.', 'A $300 monthly fee is also reported after three months without a trade. If you stop trading, withdraw everything.'],
     methods: 'Visa, Mastercard, Bitcoin, Ethereum, Tether, Binance Pay, African bank transfers',
     bonuses: ['Deposit bonuses add 10% to 20%. The bonus itself cannot be withdrawn.', 'The "risk-free day" returns one day of losses as bonus credit. A 40-times turnover rule is reported, so the day is not free of risk.'],

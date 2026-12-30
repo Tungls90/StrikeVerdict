@@ -1,5 +1,7 @@
 ---
 title: Where binary options are banned
+seoTitle: "Where are binary options banned? Rules by country"
+seoDescription: "Binary options are banned or restricted for retail clients in the EU, the UK, Australia, Canada and Israel, and limited in the US. Rules and sources."
 description: The rules in the EU, UK, Australia, Canada, Israel and the US
 order: 4
 updated: 29 December 2026
@@ -19,7 +21,7 @@ ASIC gave a reason in its 2022 notice: before its ban, it found that 74% to 77% 
 
 ## If your country is not listed
 
-That does not make the product legal or protected where you live. Some countries block broker sites, treat binary options as gambling, or have no rules at all. Ask your national financial regulator.
+That does not make the product legal or protected where you live. Some countries block broker sites, treat binary options as gambling, or have no rules at all. Ask your national financial regulator. For one common case, see [are binary options legal in India?](/learn/binary-options-legal-in-india/)
 
 ## What we do about it
 

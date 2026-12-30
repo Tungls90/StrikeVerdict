@@ -5,7 +5,7 @@ const { g } = Astro.props, d = g.data; const { Content } = await render(g);
 const all = (await getCollection('strategies')).sort((a, b) => a.data.order - b.data.order), next = all[(all.findIndex((x) => x.id === g.id) + 1) % all.length];
 const find = d.brokers.map((s) => { const t = topics.find((x) => x.slug === s); if (!t) throw new Error(`Unknown topic ${s} in ${g.id}`); return t; });
 ---
-<Base title={d.title} description={`${d.description}. Example rules, where it fails and how to test it.`} crumbs={[['Learn', '/learn/'], ['Strategies', '/learn/strategies/'], [d.title, `/learn/strategies/${g.id}/`]]} schema={{ '@type': 'Article', headline: d.title, author: { '@type': 'Organization', name: site.name }, dateModified: site.checked }}>
+<Base title={d.seoTitle ?? d.title} description={d.seoDescription ?? `${d.description}. Example rules, where it fails and how to test it.`} crumbs={[['Learn', '/learn/'], ['Strategies', '/learn/strategies/'], [d.title, `/learn/strategies/${g.id}/`]]} schema={{ '@type': 'Article', headline: d.title, author: { '@type': 'Organization', name: site.name }, dateModified: site.checked }}>
   <div class="wrap" style="padding-bottom:var(--s7)"><header class="page-head"><h1>{d.title}</h1><p class="lede">{d.description}.</p><p class="soft small" style="margin-top:var(--s3)">Updated {d.updated}. Example rules for practice, not advice or a proven method.</p></header>
     <dl class="sfacts">{d.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <StrategyChart kind={d.chart} caption={d.caption} />

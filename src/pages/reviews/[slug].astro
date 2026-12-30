@@ -1,9 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import Shot from '../../components/Shot.astro'; import Visit from '../../components/Visit.astro';
-import { brokers, breakEven, type ListedBroker } from '../../data/brokers'; import { site } from '../../data/site';
+import { brokers, breakEven, type ListedBroker } from '../../data/brokers'; import { site } from '../../data/site'; import { pairFor, known } from '../../data/pairs';
 export const getStaticPaths = () => brokers.map((b) => ({ params: { slug: b.slug }, props: { b } }));
 const { b } = Astro.props as { b: ListedBroker }; const d = b.d, x = b.x, t = d.test;
-const others = brokers.filter((x) => x.slug !== b.slug).slice(0, 4);
+// Pairs with a page of their own come first.
+const others = brokers.filter((o) => o.slug !== b.slug).sort((o, q) => Number(!!pairFor(b.slug, q.slug)) - Number(!!pairFor(b.slug, o.slug))).slice(0, 6);
+const year = site.checked.slice(0, 4), low = Math.min(t.busy[0], t.quiet[0]), high = Math.max(t.busy[1], t.quiet[1]);
+const india = b.warnings.find((w) => w.authority === 'India, RBI');
+const faq: [string, string][] = [...d.faq, [`How long do ${b.name} withdrawals take?`, d.wait], ...(india ? [[`Is ${b.name} legal in India?`, `It is not authorised there. The Reserve Bank of India names ${known(b)} on its Alert List, and says residents who trade forex on unauthorised platforms can face penal action.`] as [string, string]] : [])];
 const toc: [string, string][] = [['pros', 'Pros and cons'], ...(b.x.shots.length ? [['screens', 'Screenshots'] as [string, string]] : []), ['company', 'Company and licence'], ['alerts', 'Regulator alerts'], ['accounts', 'Accounts'], ['markets', 'Markets'], ['contracts', 'Contract types'], ['payouts', 'Payouts'], ['expiry', 'Expiry times'], ['platform', 'Platform'], ['features', 'Extra tools'], ['payments', 'Deposits and withdrawals'], ['bonuses', 'Bonuses'], ['support', 'Support and safety'], ['start', 'How to start'], ['verdict', 'Our verdict'], ['faq', 'Questions']];
 const money = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
 const facts: [string, string][] = [['Company', b.entity], ['Founded', b.founded ?? 'Not confirmed'], ['Minimum deposit', money(b.minDeposit)], ['Minimum trade', b.minTrade ? money(b.minTrade) : 'Not confirmed'], ['Highest payout', b.payoutNote], ['Expiry times', b.expiry ?? 'Not confirmed'],
@@ -11,8 +15,8 @@ const facts: [string, string][] = [['Company', b.entity], ['Founded', b.founded 
 const row = (label: string, r: [number, number]) => ({ label, pay: `${r[0]}% to ${r[1]}%`, need: `${breakEven(r[1]).toFixed(1)}% to ${breakEven(r[0]).toFixed(1)}%` });
 const tests = [{ label: 'Advertised', pay: `${t.advertised}%`, need: `${breakEven(t.advertised).toFixed(1)}%` }, row('Busy hours', t.busy), row('Quiet hours', t.quiet)];
 ---
-<Base title={`${b.name} review: safety, payouts and alerts`} description={`${b.name} review: licence, regulator alerts, accounts, payouts, withdrawals, bonuses and support, with sources.`} crumbs={[['Reviews', '/reviews/'], [b.name, `/reviews/${b.slug}/`]]}
-  schema={{ '@type': 'Article', headline: `${b.name} review`, about: { '@type': 'Organization', name: b.name }, author: { '@type': 'Organization', name: site.name }, dateModified: site.checked }}>
+<Base title={`${b.slug === 'olymptrade' ? 'Olymptrade (Olymp Trade)' : b.name} review ${year}: is it legit?`} description={`Is ${known(b)} safe? ${b.warningCount ? `${b.warningCount} regulator alert${b.warningCount > 1 ? 's' : ''}` : 'No regulator alerts found'}, $${b.minDeposit} minimum deposit, payouts tested at ${low}% to ${high}%. Licence, withdrawal times and fees, with sources.`} crumbs={[['Reviews', '/reviews/'], [b.name, `/reviews/${b.slug}/`]]}
+  schema={{ '@type': 'Article', headline: `${b.name} review ${year}: is it legit?`, mainEntityOfPage: `${site.url}/reviews/${b.slug}/`, about: { '@type': 'Organization', name: b.name }, author: { '@type': 'Organization', name: site.name }, dateModified: site.checked }}>
   <div class="stick" id="stick"><div class="wrap"><Logo slug={b.slug} size={40} /><p><strong>{b.name}</strong><span class="small soft">From {money(b.minDeposit)}<span class="wide">. Your stake is at risk.</span></span></p><Visit b={b} /></div></div>
   <div class="wrap">
     <header class="page-head"><div class="rhead"><Logo slug={b.slug} size={76} /><h1>{b.name} review</h1></div><p class="lede">{b.summary}</p><p class="small soft" style="margin-top:var(--s3)">Updated {site.checkedLabel}</p></header>
@@ -45,7 +49,7 @@ const tests = [{ label: 'Advertised', pay: `${t.advertised}%`, need: `${breakEve
           <h2 id="expiry">Expiry times</h2>{d.expiry.map((p) => <p>{p}</p>)}
           <h2 id="platform">Platform</h2>{d.platform.map((p) => <p>{p}</p>)}{x.platform?.map((p) => <p>{p}</p>)}<Shot slug={b.slug} at="platform" />
           <h2 id="features">Extra tools</h2><table class="feat"><thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Is it useful?</th></tr></thead><tbody>{x.features.map(([n, w, k]) => <tr><td><strong>{n}</strong></td><td>{w}</td><td>{k}</td></tr>)}</tbody></table><Shot slug={b.slug} at="features" />
-          <h2 id="payments">Deposits and withdrawals</h2>{d.payments.map((p) => <p>{p}</p>)}{x.payments?.map((p) => <p>{p}</p>)}<p><strong>Methods:</strong> {d.methods}.</p><Shot slug={b.slug} at="payments" />
+          <h2 id="payments">{b.name} deposits and withdrawals</h2>{d.payments.map((p) => <p>{p}</p>)}{x.payments?.map((p) => <p>{p}</p>)}<p><strong>Methods:</strong> {d.methods}.</p><Shot slug={b.slug} at="payments" />
           <h2 id="bonuses">Bonuses</h2>{d.bonuses.map((p) => <p>{p}</p>)}<Shot slug={b.slug} at="bonuses" />
           <h2 id="support">Support and safety</h2>{d.support.map((p) => <p>{p}</p>)}{x.support?.map((p) => <p>{p}</p>)}<Shot slug={b.slug} at="support" />
           {x.replies && <><dl class="reply"><div><dt>First chat reply</dt><dd>{x.replies.chat}</dd></div><div><dt>First email reply</dt><dd>{x.replies.email}</dd></div><div><dt>Question solved</dt><dd>{x.replies.solved}</dd></div></dl><p class="small soft">Measured and published by <a href={b.sources[0].url} rel="nofollow noopener">BinaryOptions.net</a>.</p></>}
@@ -53,7 +57,7 @@ const tests = [{ label: 'Advertised', pay: `${t.advertised}%`, need: `${breakEve
           <ol><li><strong>Check your country.</strong> Look for {b.name} on your own regulator's warning list{b.warningCount > 0 && <>, and read the <a href="#alerts">alerts above</a></>}.</li><li><strong>Use the demo first.</strong> Place at least 50 practice trades and write down each result. Compare your win rate with the payout table.</li><li><strong>Deposit the minimum.</strong> That is {money(b.minDeposit)}. {b.bonus ? 'Decline the bonus, so no turnover rule can hold your money.' : 'There is no bonus to worry about.'}</li><li><strong>Verify your identity at once.</strong> Do not wait until you want to withdraw.</li><li><strong>Test a withdrawal early.</strong> Do it before you add more money, and keep a record of the date and amount.</li></ol>
         </div>
         <section class="verdict" id="verdict"><h2>Should you trade with {b.name}?</h2>{d.verdict.map((p) => <p>{p}</p>)}<div class="fit"><div><h3 class="h-small">It may suit you if</h3><ul>{x.good.map((g) => <li>{g}</li>)}</ul></div><div><h3 class="h-small">Look elsewhere if</h3><ul>{x.bad.map((g) => <li>{g}</li>)}</ul></div></div><p><strong>Avoid it if:</strong> {b.avoidIf.charAt(0).toLowerCase() + b.avoidIf.slice(1)}</p><Visit b={b} /></section>
-        <section class="prose" id="faq"><h2>Questions about {b.name}</h2>{d.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</section>
+        <section class="prose" id="faq"><h2>Questions about {b.name}</h2>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}{india && <p><a href="/learn/binary-options-legal-in-india/">Read the rules for India</a></p>}</section>
         <h2 style="margin:var(--s6) 0 var(--s3)">All the details</h2>
         <table><tbody>{facts.map(([k, v]) => <tr><th scope="row" style="width:32%">{k}</th><td>{v}</td></tr>)}</tbody></table>
         <h2 style="margin:var(--s6) 0 var(--s3)">Sources</h2>
@@ -63,7 +67,7 @@ const tests = [{ label: 'Advertised', pay: `${t.advertised}%`, need: `${breakEve
       <aside class="side"><nav aria-label="On this page"><h2 class="h-small">On this page</h2><ul class="toc">{toc.map(([id, l]) => <li><a href={`#${id}`}>{l}</a></li>)}</ul></nav></aside>
     </div>
     <section style="padding-bottom:var(--s7)"><h2 style="margin-bottom:var(--s3)">Compare {b.name} with another broker</h2>
-      <ul class="links">{others.map((o) => <li><a href={`/compare/?b=${b.slug},${o.slug}`}><strong>{b.name} or {o.name}</strong><span>{o.name} suits: {o.bestFor.charAt(0).toLowerCase() + o.bestFor.slice(1)}</span></a></li>)}</ul></section>
+      <ul class="links">{others.map((o) => <li><a href={pairFor(b.slug, o.slug) ? `/compare/${pairFor(b.slug, o.slug)!.slug}/` : `/compare/?b=${b.slug},${o.slug}`}><strong>{b.name} vs {o.name}</strong><span>{o.name} suits: {o.bestFor.charAt(0).toLowerCase() + o.bestFor.slice(1)}</span></a></li>)}</ul></section>
   </div>
   <dialog id="zoom" aria-label="Screenshot"><button type="button" class="btn" id="zoom-x">Close</button><img alt="" /></dialog>
 </Base>

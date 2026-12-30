@@ -3,7 +3,7 @@ import { topics } from '../../data/topics';
 import Base from '../../layouts/Base.astro'; import BrokerList from '../../components/BrokerList.astro'; import { brokers } from '../../data/brokers'; import { site } from '../../data/site';
 const features = [['licence', 'Holds a government licence'], ['clean', 'No regulator alerts found'], ['nofee', 'No withdrawal fee'], ['copy', 'Copy trading'], ['mt', 'MetaTrader'], ['long', 'Expiries of a day or more'], ['short', 'Expiries under 30 seconds']];
 ---
-<Base title="Binary options brokers compared" description={`Compare ${brokers.length} binary options brokers by minimum deposit, payout, licence, fees and regulator alerts.`} crumbs={[['Brokers', '/brokers/']]}>
+<Base title={`Binary options brokers compared (${site.checked.slice(0, 4)})`} description={`Compare ${brokers.length} binary options brokers by minimum deposit, payout, licence, fees and regulator alerts.`} crumbs={[['Brokers', '/brokers/']]}>
   <div class="wrap">
     <header class="page-head"><h1>Binary options brokers</h1><p class="lede">Filter by what matters to you, then tick up to four to compare. Facts checked {site.checkedLabel}.</p></header>
     <form class="filters" id="filters">

@@ -1,5 +1,6 @@
 ---
 title: "News trading"
+seoTitle: "News trading strategy for binary options"
 description: "Trade around scheduled economic reports"
 order: 5
 chart: "news"

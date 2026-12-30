@@ -1,5 +1,6 @@
 ---
 title: "Martingale: doubling after a loss"
+seoTitle: "Martingale strategy in binary options: the numbers"
 description: "We ran the numbers on doubling, fixed stakes and doubling after wins"
 order: 7
 chart: "stakes"

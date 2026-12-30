@@ -1,5 +1,6 @@
 ---
 title: "Breakout trading"
+seoTitle: "Breakout strategy for binary options"
 description: "Trade the move when price leaves a tight range"
 order: 4
 chart: "breakout"

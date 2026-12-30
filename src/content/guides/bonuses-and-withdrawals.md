@@ -1,5 +1,7 @@
 ---
 title: How bonuses block withdrawals
+seoTitle: "Binary options bonuses: why withdrawals get blocked"
+seoDescription: "A bonus can lock your own deposit until you trade many times its size. See how the turnover rule works, with a worked example, and when to say no."
 description: The turnover rule, with a worked example
 order: 5
 updated: 29 December 2026

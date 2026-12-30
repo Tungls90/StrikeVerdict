@@ -1,5 +1,6 @@
 ---
 title: "How to test a strategy"
+seoTitle: "How to test a binary options strategy"
 description: "How many trades you need before a win rate means anything"
 order: 1
 chart: "ranges"

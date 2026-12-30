@@ -1,5 +1,7 @@
 ---
 title: How to check a broker before you deposit
+seoTitle: "How to check if a binary options broker is legit"
+seoDescription: "Seven checks that take about twenty minutes: the company name, the licence register, regulator alerts, the bonus terms and a test withdrawal."
 description: Seven checks that take about twenty minutes
 order: 3
 updated: 29 December 2026

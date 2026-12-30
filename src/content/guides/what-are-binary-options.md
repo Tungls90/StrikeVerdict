@@ -1,5 +1,7 @@
 ---
 title: What is a binary option?
+seoTitle: "What are binary options and how do they work?"
+seoDescription: "A binary option pays a fixed amount if you are right and nothing if you are wrong. See how a trade works, what you can win and who takes the other side."
 description: How a trade works, what you can win and who is on the other side
 order: 2
 updated: 29 December 2026

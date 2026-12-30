@@ -1,5 +1,6 @@
 ---
 title: "60-second trades"
+seoTitle: "60-second binary options strategy: does it work?"
 description: "What very short trades really ask of you"
 order: 6
 chart: "short"

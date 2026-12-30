@@ -1,5 +1,6 @@
 ---
 title: "Support and resistance"
+seoTitle: "Support and resistance in binary options"
 description: "Trade the levels where price has turned before"
 order: 3
 chart: "range"

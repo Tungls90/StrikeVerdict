@@ -14,7 +14,7 @@ const faq = [
   ['Can I trade binary options in my country?', 'The EU, the UK, Australia, Canada and Israel ban or restrict them for retail clients. Check your own regulator first.'],
 ];
 ---
-<Base title="StrikeVerdict: binary options broker reviews with sources" description="Reviews of nine binary options brokers: licences, regulator alerts, payouts, withdrawals and bonuses. Every review lists its sources." schema={{ '@type': 'WebSite', name: site.name, url: site.url }}>
+<Base title={`Binary options broker reviews ${site.checked.slice(0, 4)}, with sources`} description="Reviews of nine binary options brokers: licences, regulator alerts, payouts, withdrawals and bonuses. Every review lists its sources." schema={{ '@type': 'WebSite', name: site.name, url: site.url }}>
   <a class="news-bar" href={`/news/${newest.id}/`}><span class="wrap"><b>Latest news</b><span class="nb-t" id="nb-t">{newest.data.title}</span><time class="soft" id="nb-d" datetime={newest.data.date}>{new Date(newest.data.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></span></a>
   <section class="hero" aria-label="Payout simulation">
     <div class="wrap hero-main">

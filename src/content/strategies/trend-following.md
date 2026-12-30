@@ -1,5 +1,6 @@
 ---
 title: "Trend following"
+seoTitle: "Trend following strategy for binary options"
 description: "Trade in the direction the price is already moving"
 order: 2
 chart: "trend"

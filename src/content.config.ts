@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 export const collections = {
   guides: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/guides' }),
-    schema: z.object({ title: z.string(), description: z.string(), order: z.number(), updated: z.string() }),
+    schema: z.object({ title: z.string(), description: z.string(), seoTitle: z.string().optional(), seoDescription: z.string().optional(), order: z.number(), updated: z.string() }),
   }),
   // Our own articles. `rates` names the saved file in src/data/rates that the chart uses.
   news: defineCollection({
@@ -15,6 +15,6 @@ export const collections = {
   }),
   strategies: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/strategies' }),
-    schema: z.object({ title: z.string(), description: z.string(), order: z.number(), updated: z.string(), chart: z.enum(['ranges', 'trend', 'range', 'breakout', 'news', 'short', 'stakes']), caption: z.string(), facts: z.array(z.tuple([z.string(), z.string()])), brokers: z.array(z.string()) }),
+    schema: z.object({ title: z.string(), description: z.string(), seoTitle: z.string().optional(), seoDescription: z.string().optional(), order: z.number(), updated: z.string(), chart: z.enum(['ranges', 'trend', 'range', 'breakout', 'news', 'short', 'stakes']), caption: z.string(), facts: z.array(z.tuple([z.string(), z.string()])), brokers: z.array(z.string()) }),
   }),
 };

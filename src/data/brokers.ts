@@ -32,6 +32,8 @@ const BO: Source = { label: 'BinaryOptions.net broker table', url: 'https://www.
 const iscan = (id: number): Source => ({ label: `IOSCO I-SCAN alert ${id}`, url: `https://www.iosco.org/i-scan/?id=${id}` });
 const red = (id: number): Source => ({ label: 'CFTC RED List entry', url: `https://www.cftc.gov/REDlist/node/${id}` });
 
+const RBI: Source = { label: 'RBI Alert List', url: 'https://www.rbi.org.in/scripts/bs_viewcontent.aspx?Id=4235' };
+
 const raw: Broker[] = [
   {
     slug: 'deriv', name: 'Deriv', mark: 'De',
@@ -72,6 +74,7 @@ const raw: Broker[] = [
     platforms: 'Own web and mobile apps',
     fees: 'none', feesNote: 'No withdrawal fees from the broker. Your payment provider may charge.',
     warnings: [
+      { authority: 'India, RBI', date: '19 November 2025', note: 'Entry 28 on the Alert List of platforms not authorised for forex trading. The date is that of the list we read.', source: RBI, primary: true },
       { authority: 'Ukraine, NSSMC', date: '6 March 2024', note: 'Listed as an unlicensed entity offering financial services.', source: iscan(29343), primary: true },
       { authority: 'Malaysia, Securities Commission', note: 'Warned that Olymptrade is not authorised there.', source: DT('olymp-trade'), primary: false },
       { authority: 'Indonesia', note: 'Reported to have blocked access to the platform.', source: DT('olymp-trade'), primary: false },
@@ -99,7 +102,7 @@ const raw: Broker[] = [
     fees: 'some', feesNote: 'One free withdrawal a month is reported, then 2% (from $1 to $30). Bank transfers are reported at $31.',
     warnings: [
       { authority: 'Ukraine, NSSMC', date: '6 March 2024', note: 'IQOPTION LTD listed as an unlicensed entity offering financial services.', source: iscan(29342), primary: true },
-      { authority: 'India, RBI', note: 'Warned that IQ Option is not authorised there.', source: DT('iq-option'), primary: false },
+      { authority: 'India, RBI', date: '19 November 2025', note: 'Entry 25 on the Alert List of platforms not authorised for forex trading. The date is that of the list we read.', source: RBI, primary: true },
       { authority: 'Brazil, CVM', note: 'Warned that IQ Option is not authorised there.', source: DT('iq-option'), primary: false },
       { authority: 'New Zealand, FMA', note: 'Warned that IQ Option is not authorised there.', source: DT('iq-option'), primary: false },
       { authority: 'Singapore, MAS', note: 'Reported to have warned that IQ Option may be offering unauthorised services.', source: BOR('iq-option'), primary: false },
@@ -127,6 +130,7 @@ const raw: Broker[] = [
     platforms: 'Own web and mobile apps, MT4, MT5',
     fees: 'none', feesNote: 'No deposit or withdrawal fees reported. Currency conversion may cost extra.',
     warnings: [
+      { authority: 'India, RBI', date: '19 November 2025', note: 'Entry 37 on the Alert List of platforms not authorised for forex trading. The date is that of the list we read.', source: RBI, primary: true },
       { authority: 'Australia, ASIC', date: '20 July 2026', note: 'pocketoption.com listed as an unlicensed entity.', source: iscan(55144), primary: true },
       { authority: 'United States, CFTC', date: '6 July 2022', note: 'pocketoption.com added to the RED List of unregistered foreign firms.', source: red(241216), primary: true },
       { authority: 'United States, CFTC', date: '29 May 2025', note: 'PO Trade Ltd. added to the RED List.', source: red(255531), primary: true },
@@ -157,6 +161,7 @@ const raw: Broker[] = [
     platforms: 'Own web platform, Android app',
     fees: 'none', feesNote: 'No standard deposit or withdrawal fees. The client agreement is reported to allow a fee from the third withdrawal in a day, and 1% a day after 180 days without activity.',
     warnings: [
+      { authority: 'India, RBI', date: '19 November 2025', note: 'Entry 35 on the Alert List of platforms not authorised for forex trading. The date is that of the list we read.', source: RBI, primary: true },
       { authority: 'Malaysia, Securities Commission', date: '7 May 2024', note: 'Listed for unlicensed dealing in securities.', source: iscan(30826), primary: true },
       { authority: 'Portugal, CMVM', date: '3 January 2023', note: 'Maxbit LLC and Awesomo Ltd listed as unlicensed under the Quotex name.', source: iscan(23328), primary: true },
       { authority: 'Poland, KNF', note: 'Stated that Quotex is not authorised there.', source: DT('quotex'), primary: false },
@@ -186,6 +191,7 @@ const raw: Broker[] = [
     platforms: 'Own web and mobile apps',
     fees: 'some', feesNote: 'The first withdrawal is usually free. In some countries a second one within 24 hours is reported to cost 10%.',
     warnings: [
+      { authority: 'India, RBI', date: '19 November 2025', note: 'Entry 4 on the Alert List of platforms not authorised for forex trading. The date is that of the list we read.', source: RBI, primary: true },
       { authority: 'Malaysia, Securities Commission', date: '9 November 2024', note: 'Listed for unlicensed dealing in securities.', source: iscan(35204), primary: true },
       { authority: 'Ukraine, NSSMC', date: '6 March 2024', note: 'Listed as an unlicensed entity offering financial services.', source: iscan(29344), primary: true },
       { authority: 'Cyprus, CySEC', date: '2019', note: 'Named binomo.com as unauthorised. Binomo told Finance Magnates it never claimed a CySEC licence.', source: { label: 'Finance Magnates report', url: 'https://www.financemagnates.com/forex/regulation/cysec-flags-binomo-com-as-an-unauthorised-entity/' }, primary: false },

@@ -1,5 +1,5 @@
 ---
-import Logo from './Logo.astro'; import { articles } from '../data/articles'; import { brokers } from '../data/brokers'; import { topics } from '../data/topics';
+import Logo from './Logo.astro'; import { articles } from '../data/articles'; import { brokers } from '../data/brokers'; import { topics } from '../data/topics'; import { pairs, known } from '../data/pairs';
 // Only sections with several pages get a list. The section name itself is always a link.
 type Sub = [href: string, label: string, logo?: string];
 const path = Astro.url.pathname, own = (await articles()).slice(0, 4);
@@ -7,9 +7,9 @@ const items: { href: string; label: string; subs?: Sub[]; all?: string }[] = [
   { href: '/news/', label: 'News', all: 'All news', subs: own.map((a) => [`/news/${a.id}/`, a.data.title]) },
   { href: '/brokers/', label: 'Brokers', all: 'All brokers', subs: topics.map((t) => [`/brokers/${t.slug}/`, t.label]) },
   { href: '/reviews/', label: 'Reviews', all: 'All reviews', subs: brokers.map((b) => [`/reviews/${b.slug}/`, b.name, b.slug]) },
-  { href: '/compare/', label: 'Compare' },
+  { href: '/compare/', label: 'Compare', all: 'Compare any brokers', subs: pairs.slice(0, 5).map((p) => [`/compare/${p.slug}/`, `${known(p.a)} vs ${known(p.b)}`]) },
   { href: '/scams/', label: 'Scams', subs: [['/scams/#latest', 'Latest warnings'], ['/scams/#tricks', 'Common tricks'], ['/scams/#blacklist', 'Blacklist'], ['/scams/#victim', 'If you were scammed'], ['/scams/#report', 'Report a scam']] },
-  { href: '/learn/', label: 'Learn', all: 'All guides', subs: [['/learn/how-to-trade-in-6-steps/', 'How to trade in 6 steps'], ['/learn/what-are-binary-options/', 'What is a binary option?'], ['/learn/check-a-broker/', 'How to check a broker'], ['/learn/where-binary-options-are-banned/', 'Where they are banned'], ['/learn/strategies/', 'Strategies']] },
+  { href: '/learn/', label: 'Learn', all: 'All guides', subs: [['/learn/how-to-trade-in-6-steps/', 'How to trade in 6 steps'], ['/learn/what-are-binary-options/', 'What is a binary option?'], ['/learn/check-a-broker/', 'How to check a broker'], ['/learn/where-binary-options-are-banned/', 'Where they are banned'], ['/learn/binary-options-legal-in-india/', 'Rules in India'], ['/learn/strategies/', 'Strategies']] },
   { href: '/tools/', label: 'Tools', subs: [['/tools/journal/', 'Trade journal'], ['/tools/#break-even', 'Break-even calculator'], ['/tools/#outlook', 'Expected result'], ['/tools/#streaks', 'Losing streaks']] },
 ];
 ---

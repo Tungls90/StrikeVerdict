@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro'; import Logo from '../../components/Logo.astro'; import Visit from '../../components/Visit.astro';
+import { breakEven, type ListedBroker } from '../../data/brokers'; import { pairs, known } from '../../data/pairs'; import { site } from '../../data/site';
+export const getStaticPaths = () => pairs.map((p) => ({ params: { pair: p.slug }, props: { p } }));
+const { p } = Astro.props, two = [p.a, p.b], [A, B] = two.map(known), path = `/compare/${p.slug}/`, title = `${A} vs ${B}`;
+const alerts = (b: ListedBroker) => (b.warningCount ? `${b.warningCount} found` : 'None found'), span = (r: [number, number]) => `${r[0]}% to ${r[1]}%`;
+const groups: [string, [string, (b: ListedBroker) => string][]][] = [
+  ['Safety', [['Licence', (b) => b.regulationShort], ['Regulator alerts', alerts], ['Company', (b) => b.entity]]],
+  ['Payouts on EUR/USD', [['Advertised', (b) => `Up to ${b.d.test.advertised}%`], ['Tested, busy hours', (b) => span(b.d.test.busy)], ['Tested, quiet hours', (b) => span(b.d.test.quiet)], ['Wins needed in quiet hours', (b) => `${breakEven(b.d.test.quiet[1]).toFixed(1)}% to ${breakEven(b.d.test.quiet[0]).toFixed(1)}%`]]],
+  ['Costs', [['Minimum deposit', (b) => `$${b.minDeposit}`], ['Minimum trade', (b) => (b.minTrade ? `$${b.minTrade.toFixed(b.minTrade % 1 ? 2 : 0)}` : 'Not confirmed')], ['Fees', (b) => b.feesNote]]],
+  ['Trading', [['Expiry times', (b) => b.expiry ?? 'Not confirmed'], ['Assets', (b) => (b.assets ? `About ${b.assets}` : 'Not confirmed')], ['Platforms', (b) => b.platforms], ['Copy trading', (b) => (b.copy ? 'Yes' : 'Not reported')], ['Demo account', (b) => (b.demo ? 'Yes' : 'No')]]],
+];
+const more = pairs.filter((x) => x !== p && two.some((b) => x.a === b || x.b === b)).slice(0, 5);
+const brief = (b: ListedBroker) => `${known(b)}: from $${b.minDeposit}, ${b.warningCount ? `${b.warningCount} regulator alert${b.warningCount > 1 ? 's' : ''}` : 'no alerts found'}`;
+---
+<Base title={`${title} ${site.checked.slice(0, 4)}: payouts, fees and safety`} description={`${title}, side by side. ${brief(p.a)}. ${brief(p.b)}. Payouts, fees and withdrawals.`} crumbs={[['Brokers', '/brokers/'], ['Compare', '/compare/'], [title, path]]}
+  schema={{ '@type': 'Article', headline: `${title}: payouts, fees and safety`, dateModified: site.checked, mainEntityOfPage: site.url + path, about: two.map((b) => ({ '@type': 'Organization', name: b.name })) }}>
+  <div class="wrap" style="padding-bottom:var(--s7)">
+    <header class="page-head"><h1 class="as-is">{title}</h1><p class="lede">{p.answer}</p><p class="small soft" style="margin-top:var(--s3)">Updated {site.checkedLabel}. We have not tested either broker with a real-money account.</p></header>
+    <div class="scroll" tabindex="0" role="region" aria-label={title}><table class="cmp vs">
+      <thead><tr><td></td>{two.map((b) => <th scope="col"><Logo slug={b.slug} size={44} />{b.name}</th>)}</tr>
+        <tr><td></td>{two.map((b) => <td><div class="actions"><Visit b={b} /><a class="btn btn-quiet" href={`/reviews/${b.slug}/`}>Read review<span class="sr"> of {b.name}</span></a></div></td>)}</tr></thead>
+      {groups.map(([g, rows]) => <tbody><tr><th scope="rowgroup" colspan="3" class="vs-g">{g}</th></tr>{rows.map(([l, f]) => <tr><th scope="row">{l}</th>{two.map((b) => <td>{f(b)}</td>)}</tr>)}</tbody>)}
+    </table></div>
+    <p class="small soft" style="margin-top:var(--s3)">Payouts were tested and published by {two.map((b, i) => <>{i > 0 && ' and '}<a href={b.sources[0].url} rel="nofollow noopener">BinaryOptions.net ({b.name})</a></>)}. We worked out the win rates. Some links may pay us a commission, and your whole stake is at risk on every trade. <a href="/how-we-earn/">How we earn</a></p>
+    <section class="gap-top"><h2>Who has warned about them?</h2><p class="soft" style="margin-top:var(--s3);max-width:68ch">An alert usually means the firm is not authorised in that country. It is not a finding of fraud.</p>
+      <div class="vs-2">{two.map((b) => <div><h3>{b.name}</h3>{b.warnings.length ? <ul>{b.warnings.map((w) => <li>{w.authority}{w.date && `, ${w.date}`}</li>)}</ul> : <p>We found no alert that names {b.name}. That is not the same as approval.</p>}{b.warnings.length > 0 && <p><a href={`/reviews/${b.slug}/#alerts`}>Read the {b.name} alerts and sources</a></p>}</div>)}</div></section>
+    <section class="gap-top"><h2>How do withdrawals work?</h2>
+      <div class="vs-2">{two.map((b) => <div><h3>{b.name}</h3>{b.d.payments.map((t) => <p>{t}</p>)}</div>)}</div></section>
+    <section class="gap-top"><h2>Which one fits you?</h2>
+      <div class="vs-2">{two.map((b) => <div><h3>{b.name} may suit you if</h3><ul>{b.x.good.map((t) => <li>{t}</li>)}</ul><h3>Look elsewhere if</h3><ul>{b.x.bad.map((t) => <li>{t}</li>)}</ul></div>)}</div></section>
+    <section class="gap-top"><h2 style="margin-bottom:var(--s3)">More comparisons</h2><ul class="tags as-is">{more.map((x) => <li><a class="chip" href={`/compare/${x.slug}/`}>{known(x.a)} vs {known(x.b)}</a></li>)}<li><a class="chip" href="/compare/">Compare any two brokers</a></li></ul></section>
+  </div>
+</Base>

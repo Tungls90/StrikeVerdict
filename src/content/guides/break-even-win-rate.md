@@ -1,5 +1,7 @@
 ---
 title: Break-even win rate, explained
+seoTitle: "Binary options win rate: how many trades must you win?"
+seoDescription: "At an 80% payout you must win 55.6% of trades just to break even. See the formula, a table by payout and why winning half your trades loses money."
 description: Why winning half your trades still loses money
 order: 1
 updated: 29 December 2026
