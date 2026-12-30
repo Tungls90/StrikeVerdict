@@ -34,7 +34,7 @@ Limits are in US dollars. Deriv changes this list, and what you see depends on y
 
 ## Can you withdraw with every method?
 
-No. Deriv lists some methods for deposits only, including VietQR, QRIS, OXXO, Pago Efectivo and Skrill 1-Tap. If you plan to use one of these, ask support how you will be paid out **before** you deposit.
+No. Deriv lists some methods for deposits only, including VietQR, QRIS, OXXO, Pago Efectivo and Skrill 1-Tap. If you plan to use one of these, ask support how you will be paid out **before** you deposit. The amounts for paying in are on a separate page: [Deriv minimum deposit](/learn/deriv-minimum-deposit/).
 
 ## Does Deriv charge withdrawal fees?
 
