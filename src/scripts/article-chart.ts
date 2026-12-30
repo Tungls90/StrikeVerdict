@@ -40,10 +40,18 @@ export function growthChart(rate: number, months: number, W: number, H: number, 
   return `<svg viewBox="0 0 ${W} ${H}" style="--cf:${font}px" role="img" aria-label="$1,000 growing ${rate * 100}% a month for ${months / 12} years would reach $${Math.round(v[months]).toLocaleString('en-US')}"><path class="cw" d="M${v.map((n, i) => `${x(i)} ${y(n)}`).join('L')}"/>${s}</svg>`;
 }
 
-/** The small picture on an article card. */
-export function thumb(daily: Daily | null): string {
-  const W = 360, H = 170;
-  if (!daily) { const p = Array.from({ length: 25 }, (_, i) => `${12 + i * 14} ${(150 - 125 * (1.06 ** (i * 2.4) - 1) / (1.06 ** 57.6 - 1)).toFixed(1)}`); return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="cg" d="M0 150H${W}"/><path class="cw" d="M${p.join('L')}"/></svg>`; }
+/** The small picture on an article card. Without rates it shows the article's own figure: one tile for each thing counted, or the claimed return. */
+export function thumb(daily: Daily | null, { growth = .06, count }: { growth?: number; count?: [number, string] } = {}): string {
+  const W = 360, H = 170, words = (big: string, small: string) => `<text class="ct" x="12" y="48" style="font-size:42px">${big}</text><text x="13" y="72" style="font-size:18px">${small}</text>`;
+  if (!daily && count) {
+    const cols = Math.max(5, Math.ceil(Math.sqrt(count[0] * 1.25))), cell = Math.min(226 / cols, 154 / Math.ceil(count[0] / cols)), tile = +(cell * .72).toFixed(1);
+    const p = Array.from({ length: count[0] }, (_, i) => `M${(126 + (i % cols) * cell).toFixed(1)} ${(8 + Math.floor(i / cols) * cell).toFixed(1)}h${tile}v${tile}h-${tile}Z`);
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="cn" d="${p.join('')}"/>${words(String(count[0]), count[1])}</svg>`;
+  }
+  if (!daily) {
+    const v = (i: number) => (1 + growth) ** (i * 2.4) - 1, p = Array.from({ length: 25 }, (_, i) => `${12 + i * 14} ${(150 - (125 * v(i)) / v(24)).toFixed(1)}`);
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="cg" d="M0 150H${W}"/><path class="cw" d="M${p.join('L')}"/>${words(`${+(growth * 100).toFixed(1)}%`, 'a month')}</svg>`;
+  }
   const l = weekly(daily).slice(-26), hi = Math.max(...l.map((k) => Math.max(k.c[2], k.avg ?? 0))), lo = Math.min(...l.map((k) => Math.min(k.c[3], k.avg ?? 9e9))), y = (v: number) => +(H - 16 - ((v - lo) / (hi - lo)) * (H - 32)).toFixed(1), step = (W - 16) / 26, x = (i: number) => +(8 + step * (i + .5)).toFixed(1);
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="ca" d="${l.map((k, i) => (k.avg ? `${i && l[i - 1].avg ? 'L' : 'M'}${x(i)} ${y(k.avg)}` : '')).join('')}"/>${bars(l.map((k) => k.c), x, y, 8.6)}</svg>`;
 }

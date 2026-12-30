@@ -10,7 +10,7 @@ export const collections = {
   // Our own articles. `rates` names the saved file in src/data/rates that the chart uses.
   news: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/news' }),
-    schema: z.object({ title: z.string(), description: z.string(), date: z.string().regex(/^\d{4}-\d\d-\d\d$/), order: z.number().default(1), pair: z.enum(['EUR/USD', 'GBP/USD', 'USD/JPY']).optional(), rates: z.string().optional(), growth: z.number().optional(), chartTitle: z.string().optional(), caption: z.string(), events: z.array(z.tuple([z.string(), z.string()])).default([]), levels: z.array(z.tuple([z.number(), z.string()])).default([]), sources: z.array(z.tuple([z.string(), z.string()])) })
+    schema: z.object({ title: z.string(), description: z.string(), date: z.string().regex(/^\d{4}-\d\d-\d\d$/), order: z.number().default(1), pair: z.enum(['EUR/USD', 'GBP/USD', 'USD/JPY']).optional(), rates: z.string().optional(), growth: z.number().optional(), count: z.tuple([z.number().int().min(2).max(400), z.string()]).optional(), chartTitle: z.string().optional(), caption: z.string(), events: z.array(z.tuple([z.string(), z.string()])).default([]), levels: z.array(z.tuple([z.number(), z.string()])).default([]), sources: z.array(z.tuple([z.string(), z.string()])) })
       .refine((d) => (d.pair ? !!d.rates : !!d.growth && !!d.chartTitle), 'Give pair and rates, or growth and chartTitle'),
   }),
   strategies: defineCollection({

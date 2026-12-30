@@ -3,4 +3,4 @@ import '../styles/news.css'; import { articles, ratesFor } from '../data/article
 interface Props { limit?: number; not?: string; level?: 'h2' | 'h3' }
 const { limit = 99, not, level: H = 'h3' } = Astro.props, list = (await articles()).filter((a) => a.id !== not).slice(0, limit);
 ---
-<ul class="acards">{list.map((a) => <li><a href={`/news/${a.id}/`}><span class="apic ck" set:html={thumb(ratesFor(a.data))} /><H>{a.data.title}</H><span class="soft">{a.data.description}</span><time class="small soft" datetime={a.data.date}>{day(a.data.date)}</time></a></li>)}</ul>
+<ul class="acards">{list.map((a) => <li><a href={`/news/${a.id}/`}><span class="apic ck" set:html={thumb(ratesFor(a.data), a.data)} /><H>{a.data.title}</H><span class="soft">{a.data.description}</span><time class="small soft" datetime={a.data.date}>{day(a.data.date)}</time></a></li>)}</ul>

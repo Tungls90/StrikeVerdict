@@ -2,7 +2,7 @@
 title: Pound steadies after a 5-4 vote at the Bank of England
 description: Four of nine members wanted higher rates in December. The pound has barely moved since, and February is the next test.
 date: '2026-12-30'
-order: 3
+order: 2
 pair: GBP/USD
 rates: '2026-12-29'
 caption: GBP/USD by week.

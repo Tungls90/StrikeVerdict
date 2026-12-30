@@ -2,7 +2,7 @@
 title: The $550 million forex case that promised 6% a month
 description: American authorities say more than 2,100 people paid into a scheme that did little or no trading. The advertised return was the warning sign.
 date: '2026-12-30'
-order: 4
+order: 1
 growth: 0.06
 chartTitle: $1,000 at 6% a month
 caption: Our own sum, with every gain left in the account and no losing month. It shows why the claim is not believable, not what anyone earned.

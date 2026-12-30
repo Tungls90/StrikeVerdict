@@ -2,7 +2,7 @@
 title: EUR/USD nears 2027 at its lowest rate of the year
 description: The euro has lost 11% since January, even though the European Central Bank raised rates this month. Here is what the chart shows and what comes next.
 date: '2026-12-30'
-order: 1
+order: 4
 pair: EUR/USD
 rates: '2026-12-29'
 caption: EUR/USD by week.

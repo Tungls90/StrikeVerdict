@@ -2,7 +2,7 @@
 title: USD/JPY climbs back towards its July high
 description: The dollar has risen against the yen for seven daily rates in a row and is now within 1% of the highest rate of 2026.
 date: '2026-12-30'
-order: 2
+order: 3
 pair: USD/JPY
 rates: '2026-12-29'
 caption: USD/JPY by week.

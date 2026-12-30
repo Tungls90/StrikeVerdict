@@ -4,6 +4,7 @@ description: Germany's regulator has warned about a long list of almost identica
 date: '2026-12-30'
 order: 5
 growth: 0.05
+count: [177, 'websites']
 chartTitle: $1,000 at 5% a month
 caption: Our own sum, with every gain left in the account and no losing month. Even this very high return earns less in five years than the websites suggest for one month. The shape is the same in euros.
 sources: [['BaFin warning, 22 December 2026 (in German)', 'https://www.bafin.de/SharedDocs/Veroeffentlichungen/DE/Verbrauchermitteilung/unerlaubte/2026/meldung_2026_12_22_plattformreihe_ki_gestuetztes_krypto_trading.html'], ['BaFin warning, 7 December 2026 (in German)', 'https://www.bafin.de/SharedDocs/Veroeffentlichungen/DE/Verbrauchermitteilung/unerlaubte/2026/meldung_2026_12_07_plattformreihe_automatisierter_handel_mit_ki.html'], ['BaFin warning, first published 27 June 2025 (in German)', 'https://www.bafin.de/SharedDocs/Veroeffentlichungen/DE/Verbrauchermitteilung/unerlaubte/2025/meldung_2025_06_27_BaFin_warnt_Plattformreihe_950.html'], ['FSMA warning, 10 December 2026', 'https://www.fsma.be/en/warnings/35-new-fraudulent-platforms-added-fsmas-list']]
