@@ -19,7 +19,7 @@ const bars = (l: Candle[], x: (i: number) => number, y: (v: number) => number, b
 export function articleChart(pair: string, daily: Daily, { weeks, W, H, font, events, levels }: Opt): string {
   const l = weekly(daily).slice(-weeks), jpy = pair.endsWith('JPY'), L = 4, R = W - font * 5, T = font * 3.6, B = H - font * 2.2;
   const seen = levels.filter(([v]) => v), hi = Math.max(...l.map((k) => Math.max(k.c[2], k.avg ?? 0)), ...seen.map(([v]) => v)), lo = Math.min(...l.map((k) => Math.min(k.c[3], k.avg ?? Infinity)), ...seen.map(([v]) => v)), pad = (hi - lo) * .07;
-  const y = (v: number) => +(B - ((v - lo + pad) / (hi - lo + 2 * pad)) * (B - T)).toFixed(1), step = (R - L) / l.length, x = (i: number) => +(L + step * (i + .5)).toFixed(1), gap = jpy ? 2 : .02;
+  const y = (v: number) => +(B - ((v - lo + pad) / (hi - lo + 2 * pad)) * (B - T)).toFixed(1), step = (R - L) / l.length, x = (i: number) => +(L + step * (i + .5)).toFixed(1), base = jpy ? 2 : .02, gap = base * ((hi - lo) / base < 2 ? .5 : (hi - lo) / base > 9 ? 2.5 : 1);
   let s = '';
   for (let n = Math.ceil(lo / gap); n * gap <= hi; n++) s += `<path class="cg" d="M${L} ${y(n * gap)}H${R}"/><text x="${R + 8}" y="${y(n * gap) + font * .33}">${(n * gap).toFixed(jpy ? 0 : 2)}</text>`;
   let edge = -99; l.forEach((k, i) => { if (i && month(k.c[0]) !== month(l[i - 1].c[0]) && i < l.length - 1 && x(i) - edge > font * 3) { edge = x(i); s += `<text x="${x(i)}" y="${H - font * .5}" text-anchor="middle">${month(k.c[0])}</text>`; } });
