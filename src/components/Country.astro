@@ -25,7 +25,8 @@ import { countryData } from '../data/countries'; import { brokers } from '../dat
   const names = (c: string) => [...new Set([...navigator.languages, new Intl.Locale('und', { region: c }).maximize().language])].map((l) => { try { return new Intl.DisplayNames([l], { type: 'region' }).of(c) ?? ''; } catch { return ''; } });
   const valid = (c: unknown): c is string => typeof c === 'string' && CODES.includes(c);
   let here: string | null = null, picked: string | null = null, off = false;
-  try { const s = localStorage.getItem(KEY); if (valid(s)) picked = s; } catch { /* storage is blocked: the choice lasts for this page only */ }
+  // Kept for this tab only: someone who looked at another country should see their own on the next visit.
+  try { localStorage.removeItem(KEY); /* an earlier version kept it for good */ const s = sessionStorage.getItem(KEY); if (valid(s)) picked = s; } catch { /* storage is blocked: the choice lasts for this page only */ }
 
   const el = (tag: string, cls: string, ...kids: (string | Node)[]) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
   const link = (text: string, href: string) => { const a = el('a', '', text) as HTMLAnchorElement; a.href = href; return a; };
@@ -41,7 +42,7 @@ import { countryData } from '../data/countries'; import { brokers } from '../dat
 
   function choose(c: string | null) {
     picked = c === here ? null : c;
-    try { if (picked) localStorage.setItem(KEY, picked); else localStorage.removeItem(KEY); } catch { /* as above */ }
+    try { if (picked) sessionStorage.setItem(KEY, picked); else sessionStorage.removeItem(KEY); } catch { /* as above */ }
     draw(); q.value = ''; roll(false); btn.focus({ preventScroll: true });
   }
   function draw() {
