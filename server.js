@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import maxmind from 'maxmind';
 import { createApp } from './server/app.js';
+import { Approvals } from './server/approvals.js';
 import { News } from './server/news.js';
 import { Store } from './server/store.js';
 
@@ -29,6 +30,9 @@ const saved = (f) => JSON.parse(readFileSync(join(root, 'src/data', f), 'utf8'))
 const news = new News(saved('news.json'), fetch, { archive: saved('news-archive.json'), file: join(dataDir, 'news-archive.json') }).start();
 
 const siteUrl = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).homepage;
+const { TELEGRAM_BOT_TOKEN: botToken = '', TELEGRAM_OWNER_ID: ownerId, GITHUB_TOKEN: githubToken } = process.env;
+let approvals = null;
+if (botToken) try { approvals = new Approvals({ dir: dataDir, dist, siteUrl, repo: 'Tungls90/StrikeVerdict', botToken: botToken.trim(), ownerId: ownerId?.trim(), githubToken: githubToken?.trim() }).start(); } catch (e) { console.error(`Telegram approvals are off: ${e.message}`); }
 const port = process.env.PORT || 8788;
-const server = createApp({ dist, siteUrl, adminToken: token, country, store, news }).listen(port, (e) => { if (e) throw e; console.log(`StrikeVerdict is running on port ${port}`); });
-for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => { store?.close(); process.exit(0); }));
+const server = createApp({ dist, siteUrl, adminToken: token, country, store, news, approvals }).listen(port, (e) => { if (e) throw e; console.log(`StrikeVerdict is running on port ${port}`); });
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => { store?.close(); approvals?.close(); process.exit(0); }));

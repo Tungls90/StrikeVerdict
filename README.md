@@ -28,6 +28,17 @@ Mở http://localhost:8788. Chép `.env.example` thành `.env` rồi điền `AD
 
 Báo cáo lừa đảo nằm trong `strikeverdict-data/reports.db` ở thư mục home của hosting, nên deploy lại không mất. Đổi chỗ bằng biến `DATA_DIR`. Hãy sao lưu file này.
 
+## Duyệt bài tin tức trên Telegram
+Bài mới nằm trên GitHub (nhánh `article/...`). Máy chủ xem 3 phút một lần, gửi bài vào Telegram kèm nút **Đăng**, **Bỏ**; trả lời tin nhắn để yêu cầu sửa. Mã ở `server/approvals.js`. Cần ba biến trong **Environment variables** của Hostinger:
+
+| Biến | Giá trị |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | Khóa của bot, lấy từ BotFather |
+| `TELEGRAM_OWNER_ID` | Mã Telegram của người duyệt. Khi biến này còn trống, nhắn bất kỳ cho bot để biết mã của mình |
+| `GITHUB_TOKEN` | Khóa GitHub loại fine-grained, chỉ cho kho này, quyền **Contents** và **Pull requests**: Read and write. Thiếu khóa này thì bot chỉ gửi link GitHub |
+
+Không điền ba biến này trên máy cá nhân, vì bản chạy trên máy sẽ tranh việc với bản trên web.
+
 ## Sửa ở đâu
 | Việc | File |
 |---|---|

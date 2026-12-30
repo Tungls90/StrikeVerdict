@@ -12,8 +12,8 @@ const MAX_REPORTS_PER_HOUR = 3;
 export const clientIp = (req) => (req.get('x-real-ip') || (req.get('x-forwarded-for') ?? '').split(',').at(-1) || req.socket.remoteAddress || '').trim().replace(/^::ffff:/i, '');
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max) : '');
 
-/** @param {{ dist: string, siteUrl: string, adminToken?: string, country: (ip: string) => string | null, store: import('./store.js').Store | null, news?: import('./news.js').News | null }} o */
-export function createApp({ dist, siteUrl, adminToken = '', country, store, news = null }) {
+/** @param {{ dist: string, siteUrl: string, adminToken?: string, country: (ip: string) => string | null, store: import('./store.js').Store | null, news?: import('./news.js').News | null, approvals?: import('./approvals.js').Approvals | null }} o */
+export function createApp({ dist, siteUrl, adminToken = '', country, store, news = null, approvals = null }) {
   const app = express(), site = new URL(siteUrl), salt = adminToken || randomBytes(32).toString('hex');
   const blocked = (req) => restricted.has(country(clientIp(req)) ?? '');
   // Changes every day, so the address itself is never stored.
@@ -47,6 +47,8 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
   api.get('/geo', (req, res) => res.json({ restricted: blocked(req) }));
   api.get('/news/archive', (req, res) => (news ? res.set('Cache-Control', 'public, max-age=600').json({ checked: news.current().checked, items: news.archive() }) : res.status(503).json({ error: 'News is not available right now.' })));
   api.get('/news', (req, res) => (news ? res.set('Cache-Control', 'public, max-age=600').json(news.current()) : res.status(503).json({ error: 'News is not available right now.' })));
+  // Before the general parser: Telegram's messages can be longer than a visitor's. Answered at once, or Telegram sends them again.
+  api.post('/telegram', (req, res, next) => next(approvals?.isTelegram(req.get('x-telegram-bot-api-secret-token')) ? undefined : 'route'), express.json({ limit: '200kb' }), (req, res) => { res.json({ ok: true }); approvals.handle(req.body ?? {}); });
   api.use('/admin', (req, res, next) => (isAdmin(req) ? next() : res.status(401).json({ error: 'That key is not right.' })));
   api.use(express.json({ limit: 12000 }));
   api.use((req, res, next) => {
