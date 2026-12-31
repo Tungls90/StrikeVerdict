@@ -45,6 +45,7 @@ th { font-weight: 550; color: var(--soft); font-size: .95rem; }
 h1, h2, h3, th, dt, .btn, .chip, .nav a, .toc a, .links strong, .crumbs, .slist strong, .slist em, .foot-cols li a, .range label, .field label, .field legend, summary, caption { text-transform: capitalize; }
 
 /* header */
+.own-b { padding: 0; border: 0; background: none; color: var(--above); font-weight: 580; text-decoration: underline; text-underline-offset: .2em; }
 .notice { background: var(--raised-2); font-size: .925rem; line-height: 1.45; } .notice .wrap { padding-block: .55rem; }
 .geo { background: var(--below); color: var(--on-below); font-weight: 550; } .geo a { color: inherit; }
 .site-head { position: sticky; top: 0; z-index: 20; background: var(--ground); border-bottom: 1px solid var(--line); }

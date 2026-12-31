@@ -166,7 +166,7 @@ const here = new URL('/app/', Astro.site).href, short = new URL('/#khong-dem', A
   const mark = (t = '') => { $('mine').textContent = skip ? 'Đếm lại click của tôi' : 'Không đếm click của tôi'; if (t) { $('mine-t').textContent = t; $('mine-t').hidden = false; scrollTo(0, 0); } };
   const setMine = async (v: boolean) => { try { skip = (await post('/api/clicks/mine', { skip: v })).skip === true; say(''); mark(skip ? 'Xong. Click của bạn từ trình duyệt này không bị đếm nữa. Nếu dùng thêm trình duyệt khác, hãy làm lại ở đó.' : 'Click của bạn từ trình duyệt này được đếm lại.'); } catch (x) { why(x); } };
   $('mine').addEventListener('click', () => {
-    if (location.protocol === 'app:') { open($('qr').dataset.url + MINE); mark('Đã mở trình duyệt để tắt đếm ở đó. Dùng nhiều trình duyệt thì sao chép link ở cuối trang và mở trong từng trình duyệt.'); }
+    if (location.protocol === 'app:') { open($('own-l').dataset.url); mark('Đã mở trang web trong trình duyệt và tắt đếm ở đó. Dùng nhiều trình duyệt thì sao chép link ở cuối trang và mở trong từng trình duyệt.'); }
     else if (inApp && ios) mark('Trên iPhone, hãy mở Safari và vào strikeverdict.com/#khong-dem để tắt đếm cho Safari.');
     else setMine(!skip);
   });
