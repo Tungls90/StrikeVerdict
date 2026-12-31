@@ -35,6 +35,11 @@ const here = new URL('/app/', Astro.site).href;
         <section class="side"><h2>Từng lượt click</h2><div class="log box" id="log" tabindex="0" role="region" aria-label="Từng lượt click"></div></section>
       </div>
     </div>
+    <section class="own" id="own" hidden>
+      <p>Để click của chính bạn không bị tính: mở <b id="own-l">{`${here}#khong-dem`.replace('https://', '')}</b> một lần bằng trình duyệt bạn hay dùng.</p>
+      <button class="btn" id="own-c" type="button">Sao chép link</button>
+      <p class="small soft">Click là lượt bấm sang trang của sàn, không phải lượt đăng ký. Số đăng ký xem trong tài khoản đối tác của từng sàn.</p>
+    </section>
     <p class="foot"><button class="btn" id="mine" type="button">Không đếm click của tôi</button><button class="btn" id="bye" type="button" hidden>Ngắt kết nối thiết bị này</button></p>
   </main>
   <dialog id="qr" aria-labelledby="qr-h" data-url={here}><h2 id="qr-h">Kết nối điện thoại</h2>
@@ -108,7 +113,7 @@ const here = new URL('/app/', Astro.site).href;
     }
     $('log').replaceChildren(...(parts.length ? parts : [el('p', 'soft', 'Mỗi lượt click sẽ hiện giờ, sàn, nước và trang.')])); left = l.length > shown;
   }
-  const show = (on: boolean) => { $('gate').hidden = on; for (const i of ['app', 'again', 'bye', 'phone']) $(i).hidden = !on; };
+  const show = (on: boolean) => { $('gate').hidden = on; for (const i of ['app', 'again', 'bye', 'phone', 'own']) $(i).hidden = !on; };
   async function load() {
     const me = ++turn; setRange();
     try {
@@ -152,9 +157,16 @@ const here = new URL('/app/', Astro.site).href;
   const mark = (t = '') => { $('mine').textContent = skip ? 'Đếm lại click của tôi' : 'Không đếm click của tôi'; if (t) { $('mine-t').textContent = t; $('mine-t').hidden = false; scrollTo(0, 0); } };
   const setMine = async (v: boolean) => { try { skip = (await post('/api/clicks/mine', { skip: v })).skip === true; say(''); mark(skip ? 'Xong. Click của bạn từ trình duyệt này không bị đếm nữa. Nếu dùng thêm trình duyệt khác, hãy bấm nút này ở đó.' : 'Click của bạn từ trình duyệt này được đếm lại.'); } catch (x) { why(x); } };
   $('mine').addEventListener('click', () => {
-    if (location.protocol === 'app:') { open($('qr').dataset.url + MINE); mark('Đã mở trình duyệt để tắt đếm ở đó. Dùng nhiều trình duyệt thì mở strikeverdict.com/app/#khong-dem trong từng trình duyệt.'); }
+    if (location.protocol === 'app:') { open($('qr').dataset.url + MINE); mark('Đã mở trình duyệt để tắt đếm ở đó. Dùng nhiều trình duyệt thì sao chép link ở cuối trang và mở trong từng trình duyệt.'); }
     else if (inApp && ios) mark('Trên iPhone, hãy mở Safari và vào strikeverdict.com/app/#khong-dem để tắt đếm cho Safari.');
     else setMine(!skip);
+  });
+  let back = 0;
+  $('own-c').addEventListener('click', async () => {
+    const b = $('own-c'); clearTimeout(back);
+    try { await navigator.clipboard.writeText($('qr').dataset.url + MINE); b.textContent = 'Đã sao chép'; }
+    catch { getSelection()!.selectAllChildren($('own-l')); b.textContent = 'Link đã được bôi đen, hãy chép tay'; }
+    back = window.setTimeout(() => { b.textContent = 'Sao chép link'; }, 2500);
   });
   setInterval(() => { if (!document.hidden && !$('app').hidden) load(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) load(); });
