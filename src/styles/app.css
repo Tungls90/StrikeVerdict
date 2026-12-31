@@ -14,7 +14,8 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; }
 .btn-main { background: var(--above); border-color: var(--above); color: var(--on-above); } .btn-main:hover { background: var(--above-hover); }
 
 .top { display: flex; align-items: center; gap: .6rem; padding-block: .8rem; } .top h1 { font-size: 1.1rem; font-weight: 680; font-stretch: 114%; margin-right: auto; }
-.top h1, .top .btn { white-space: nowrap; } .top .btn, .foot .btn { border-color: transparent; color: var(--soft); padding-inline: .6rem; }
+.top h1, .top .btn { white-space: nowrap; } .foot .btn { border-color: transparent; color: var(--soft); padding-inline: .6rem; }
+.top .btn { border-radius: 999px; padding-inline: 1rem; } #again { min-width: 6.4rem; } .btn:disabled { color: var(--soft); cursor: default; }
 .gate { max-width: 28rem; margin-inline: auto; padding-block: 2rem; display: grid; gap: 1.25rem; } .gate form { display: grid; gap: .75rem; }
 input { min-height: 2.75rem; padding: .4rem .75rem; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius-control); width: 100%; min-width: 0; color-scheme: dark; }
 .tip { padding: .9rem 1rem; background: var(--raised); border-radius: var(--radius-panel); } .tip { margin-bottom: .75rem; } .foot { padding-bottom: 2rem; } .own { display: grid; justify-items: start; gap: .75rem; padding-block: 1.5rem; border-top: 1px solid var(--line); } .own b { user-select: all; overflow-wrap: anywhere; }

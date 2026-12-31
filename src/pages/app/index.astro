@@ -97,7 +97,7 @@ const here = new URL('/app/', Astro.site).href;
     const n = total(l), old = total(l.filter((h) => !timed(h)));
     const span = from === to ? `ngày ${long(from)}` : `từ ${short(from)} đến ${long(to)}`;
     $('sum').textContent = !loaded ? (failed ? `Chưa tải được click ${span}` : `Đang tải click ${span}`) : `${num(n)} click ${span}`;
-    $('note').textContent = !loaded ? '' : [n ? 'Đây là số lượt click, không phải số người.' : 'Chưa có click nào trong khoảng này.', old ? `${num(old)} click cũ chỉ lưu ngày, không có giờ.` : '', more ? 'Quá nhiều dữ liệu, chỉ hiện phần mới nhất. Hãy chọn khoảng ngày ngắn hơn.' : '', loaded ? `Cập nhật lúc ${two(loaded.getHours())}:${two(loaded.getMinutes())}.` : ''].filter(Boolean).join(' ');
+    $('note').textContent = !loaded ? '' : [n ? 'Đây là số lượt click, không phải số người.' : 'Chưa có click nào trong khoảng này.', old ? `${num(old)} click cũ chỉ lưu ngày, không có giờ.` : '', more ? 'Quá nhiều dữ liệu, chỉ hiện phần mới nhất. Hãy chọn khoảng ngày ngắn hơn.' : '', loaded ? `Cập nhật lúc ${two(loaded.getHours())}:${two(loaded.getMinutes())}:${two(loaded.getSeconds())}.` : ''].filter(Boolean).join(' ');
     const chip = (text: string, off: () => void) => { const b = el('button', 'btn', `${text} ×`) as HTMLButtonElement; b.type = 'button'; b.setAttribute('aria-label', `Bỏ lọc ${text}`); b.addEventListener('click', () => { off(); draw(); }); return b; };
     $('pick').replaceChildren(...(broker !== null ? [chip(brokerName(broker), () => { broker = null; })] : []), ...(country !== null ? [chip(place(country), () => { country = null; })] : []));
     chart(l);
@@ -123,7 +123,7 @@ const here = new URL('/app/', Astro.site).href;
       if (b) list = b;
       if (r.status === 401) { say(''); show(false); return; }
       if (!r.ok) throw new Error(j.error);
-      hits = j.rows; more = j.more; loaded = new Date(); failed = false; say(''); show(true); draw();
+      hits = j.rows; more = j.more; loaded = new Date(); failed = false; say(''); show(true); draw(); return true;
     } catch (e: any) {
       if (me !== turn) return;
       failed = true; $('again').hidden = false; if (!$('app').hidden) draw();
@@ -137,7 +137,13 @@ const here = new URL('/app/', Astro.site).href;
   for (const id of ['from', 'to']) $(id).addEventListener('change', () => { const v = $<HTMLInputElement>(id).value; if (!v || v > today()) return draw(); preset = null; if (id === 'from') { from = v; if (to < v) to = v; } else { to = v; if (from > v) from = v; } change(); });
   // The list grows by itself as it is scrolled.
   $('log').addEventListener('scroll', () => { const b = $('log'); if (left && b.scrollTop + b.clientHeight > b.scrollHeight - 300) { shown += 60; draw(); } });
-  $('again').addEventListener('click', load);
+  // The figures often stay the same, so the button itself says that it worked.
+  let rest = 0;
+  $('again').addEventListener('click', async () => {
+    const b = $<HTMLButtonElement>('again'); if (b.disabled) return; clearTimeout(rest); b.disabled = true; b.textContent = 'Đang tải';
+    const [ok] = await Promise.all([load(), new Promise((r) => setTimeout(r, 400))]);
+    b.disabled = false; b.textContent = ok ? 'Đã xong' : 'Làm mới'; if (ok) rest = window.setTimeout(() => { b.textContent = 'Làm mới'; }, 1500);
+  });
   const post = async (path: string, body: object) => { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
   const why = (x: any) => say(x instanceof TypeError || x instanceof SyntaxError ? 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.' : x.message);
   const join = async (key: string) => { try { await post('/api/clicks/connect', { key }); $<HTMLInputElement>('key').value = ''; await load(); } catch (x) { why(x); } };
