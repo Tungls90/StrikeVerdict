@@ -11,5 +11,5 @@ const lastmod = (path) => {
 export default defineConfig({
   site: 'https://strikeverdict.com',
   trailingSlash: 'always',
-  integrations: [sitemap({ filter: (p) => !/\/(admin|restricted)\//.test(p), serialize: (i) => { const d = lastmod(new URL(i.url).pathname); return d ? { ...i, lastmod: d } : i; } })],
+  integrations: [sitemap({ filter: (p) => !/\/(admin|app|restricted)\//.test(p), serialize: (i) => { const d = lastmod(new URL(i.url).pathname); return d ? { ...i, lastmod: d } : i; } })],
 });

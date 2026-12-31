@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
 import { createApp } from '../server/app.js';
 import { Store } from '../server/store.js';
@@ -70,4 +71,32 @@ test('broker clicks are counted by page and country, without bots or strangers',
 test('a broken store never blocks a broker link', async () => {
   const x = createApp({ dist: join(import.meta.dirname, '..', 'dist'), siteUrl: 'https://strikeverdict.com', country, store: { click() { throw new Error('test: disk full'); } } }).listen(0); await new Promise((r) => x.once('listening', r));
   const r = await call('/go/deriv', { on: x.address().port, headers: { 'user-agent': 'Mozilla/5.0', referer: 'https://strikeverdict.com/' } }); x.close(); assert.equal(r.status, 302); assert.equal(r.headers.location, new URL(links.deriv.url).href);
+});
+test('the click app: one key entry, then a pass that only reads clicks', async () => {
+  const now = new Date(), day = now.toISOString().slice(0, 10), q = `/api/clicks?from=${day}T00:00&to=9999-12-31T00:00&fromDay=${day}&toDay=${day}`;
+  assert.equal((await call(q)).status, 401); assert.equal((await send({ key: 'wrong' }, {}, '/api/clicks/connect')).status, 401); assert.equal((await send({}, {}, '/api/clicks/connect')).status, 401);
+  assert.equal((await send({ key: TOKEN }, { origin: 'https://evil.test' }, '/api/clicks/connect')).status, 400);
+  const c = await send({ key: TOKEN }, {}, '/api/clicks/connect'), set = c.headers['set-cookie'][0], cookie = set.split(';')[0]; assert.equal(c.status, 200); assert.match(set, /HttpOnly; Secure; SameSite=Strict/); assert.ok(!set.includes(TOKEN));
+  const r = await call(q, { headers: { cookie } }); assert.equal(r.status, 200); assert.equal(r.headers['cache-control'], 'no-store');
+  const hit = r.json.rows.find((x) => x.page === '/reviews/deriv/'); assert.match(hit.at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/); assert.equal(hit.country, 'VN'); assert.equal(hit.broker, 'deriv');
+  assert.equal((await call('/api/admin', { headers: { cookie } })).status, 401);
+  const [exp, mac] = cookie.split('=')[1].split('.'); for (const v of [`${Number(exp) + 1}.${mac}`, `${exp}.${'0'.repeat(64)}`, 'x']) assert.equal((await call(q, { headers: { cookie: `sv_clicks=${v}` } })).status, 401);
+  for (const bad of ['/api/clicks', q.replace(day, 'x'), `${q}&from=a`]) assert.equal((await call(bad, { headers: { cookie } })).status, 400);
+  const page = await call('/app/'); assert.equal(page.status, 200); assert.equal(page.headers['x-robots-tag'], 'noindex');
+  assert.deepEqual((await call('/app/brokers.json')).json.map((b) => b.slug).sort(), Object.keys(links).filter((k) => k !== '_readme').sort());
+  const m = JSON.parse((await call('/app/manifest.webmanifest')).text); for (const i of m.icons) assert.equal((await call(i.src)).status, 200);
+});
+test('a phone joins with a code that works once', async () => {
+  const join1 = (key) => send({ key }, {}, '/api/clicks/connect'), cookie = (await join1(TOKEN)).headers['set-cookie'][0].split(';')[0], code = async () => (await send({}, { cookie }, '/api/clicks/code')).json.code;
+  assert.equal((await send({}, {}, '/api/clicks/code')).status, 401);
+  const a = await code(); assert.match(a, /^[A-Z2-9]{8}$/); const r = await join1(`${a.slice(0, 4).toLowerCase()}-${a.slice(4)}`); assert.equal(r.status, 200); assert.ok(r.headers['set-cookie']); assert.equal((await join1(a)).status, 401);
+  const b = await code(), c = await code(); assert.equal((await join1(b)).status, 401); assert.equal((await join1(c)).status, 200);
+  const d = await code(); for (let i = 0; i < 10; i++) await join1('00000000'); assert.equal((await join1(d)).status, 401);
+});
+test('daily totals from before the click app are kept, once', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sv-old-')), db = new DatabaseSync(join(d, 'reports.db')), day = new Date().toISOString().slice(0, 10);
+  db.exec('CREATE TABLE clicks (day TEXT NOT NULL, broker TEXT NOT NULL, page TEXT NOT NULL, country TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, broker, page, country)) WITHOUT ROWID'); db.prepare("INSERT INTO clicks VALUES (?, 'deriv', '/', 'KE', 5)").run(day); db.close();
+  new Store(d).close(); const s = new Store(d); s.click('deriv', '/', 'KE'); assert.equal(s.clicks(30).brokers[0].n, 6);
+  const { rows } = s.hits({ from: `${day}T00:00`, to: '9999-12-31T00:00', fromDay: day, toDay: day }); assert.deepEqual(rows.map((r) => [r.at.length, r.n]), [[19, 1], [10, 5]]);
+  assert.equal(s.hits({ from: '2020-01-01T00:00', to: '2020-01-02T00:00', fromDay: '2020-01-01', toDay: '2020-01-01' }).rows.length, 0); s.close(); rmSync(d, { recursive: true, force: true });
 });

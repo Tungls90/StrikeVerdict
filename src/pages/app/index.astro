@@ -1,0 +1,165 @@
+---
+import '../../styles/app.css';
+const here = new URL('/app/', Astro.site).href;
+---
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>StrikeVerdict Clicks</title><meta name="robots" content="noindex" /><meta name="theme-color" content="#1b1323" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="manifest" href="/app/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/app/icon-apple.png" /><meta name="apple-mobile-web-app-title" content="SV Clicks" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black" />
+</head>
+<body>
+  <header class="top in"><img src="/favicon.svg" width="30" height="30" alt="" /><h1>StrikeVerdict Clicks</h1><button class="btn wide" id="phone" type="button" hidden>Kết nối điện thoại</button><button class="btn" id="again" type="button" hidden>Làm mới</button></header>
+  <main class="in">
+    <p class="msg" id="msg" role="alert" hidden></p>
+    <div class="tip" id="tip" hidden><p id="tip-t"></p><button class="btn btn-main" id="install" type="button" hidden>Cài ứng dụng</button></div>
+    <section class="gate" id="gate" hidden>
+      <div><h2>Kết nối thiết bị này</h2><p class="soft">Nhập mã 8 ký tự hiện trên máy tính, hoặc khóa quản trị, chỉ một lần. Sau đó chỉ cần bấm biểu tượng là xem được. Thiết bị chỉ được quyền xem số click và không lưu khóa.</p></div>
+      <form id="form"><label for="key">Mã kết nối hoặc khóa quản trị (ADMIN_TOKEN)</label><input id="key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" /><button class="btn btn-main">Kết nối</button></form>
+    </section>
+    <div id="app" hidden>
+      <div class="when">
+        <div class="pre" id="pre" role="group" aria-label="Khoảng thời gian"><button class="btn" type="button" data-p="0">Hôm nay</button><button class="btn" type="button" data-p="1">Hôm qua</button><button class="btn" type="button" data-p="7">7 ngày</button><button class="btn" type="button" data-p="30">30 ngày</button></div>
+        <div class="span"><label><span class="small soft">Từ ngày</span><input id="from" type="date" /></label><label><span class="small soft">Đến ngày</span><input id="to" type="date" /></label></div>
+      </div>
+      <div class="grid">
+        <div class="main">
+          <section><p class="sum" id="sum" aria-live="polite"></p><p class="small soft" id="note"></p><div class="pick" id="pick"></div>
+            <div class="bars" id="bars" role="img"></div><div class="axis small soft" id="axis"></div><p class="say small" id="say"></p>
+            <details><summary>Xem biểu đồ dạng bảng</summary><table><thead><tr><th scope="col">Thời gian</th><th scope="col">Click</th></tr></thead><tbody id="tb"></tbody></table></details></section>
+          <div class="two"><section><h2>Theo sàn <span class="soft" id="nb"></span></h2><ul class="rows box" id="brokers"></ul></section><section><h2>Theo nước <span class="soft" id="nc"></span></h2><ul class="rows box" id="countries"></ul></section></div>
+        </div>
+        <section class="side"><h2>Từng lượt click</h2><div class="log box" id="log" tabindex="0" role="region" aria-label="Từng lượt click"></div></section>
+      </div>
+    </div>
+    <p class="foot"><button class="btn" id="bye" type="button" hidden>Ngắt kết nối thiết bị này</button></p>
+  </main>
+  <dialog id="qr" aria-labelledby="qr-h" data-url={here}><h2 id="qr-h">Kết nối điện thoại</h2>
+    <div class="code" id="qr-img"></div><p class="big" id="qr-code"></p>
+    <ol><li>Mở camera điện thoại, quét mã QR rồi bấm vào link.</li><li><b>Android:</b> tự kết nối. Chọn Cài đặt ứng dụng trong menu Chrome.</li><li><b>iPhone:</b> bấm Chia sẻ, chọn Thêm vào Màn hình chính, mở SV Clicks rồi nhập mã 8 ký tự ở trên.</li></ol>
+    <p class="small soft">Mã dùng một lần và hết hạn sau 10 phút. Đừng gửi ảnh mã này cho người khác.</p><button class="btn btn-main" id="qr-x" type="button">Đóng</button></dialog>
+</body>
+</html>
+<script>
+  import qrcode from 'qrcode-generator';
+  type Hit = { at: string; broker: string; page: string; country: string; n: number };
+  type Broker = { slug: string; name: string; paid: boolean };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+  const two = (n: number) => String(n).padStart(2, '0'), num = (n: number) => n.toLocaleString('vi-VN');
+  // Days follow this device's clock. The server keeps UTC minutes.
+  const day = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`, date = (s: string) => new Date(`${s}T00:00`);
+  const plus = (s: string, n: number) => { const d = date(s); d.setDate(d.getDate() + n); return day(d); }, short = (s: string) => `${s.slice(8)}/${s.slice(5, 7)}`, long = (s: string) => `${short(s)}/${s.slice(0, 4)}`;
+  const utc = (s: string) => date(s).toISOString().slice(0, 16), today = () => day(new Date());
+  const timed = (h: Hit) => h.at.length > 10, when = (h: Hit) => new Date(`${h.at}Z`), dayOf = (h: Hit) => (timed(h) ? day(when(h)) : h.at);
+  const region = new Intl.DisplayNames(['vi'], { type: 'region' }), place = (c: string) => { try { return c ? region.of(c)! : 'Không rõ nước'; } catch { return c; } };
+  const total = (l: Hit[]) => l.reduce((s, h) => s + h.n, 0);
+
+  let hits: Hit[] = [], list: Broker[] = [], more = false, preset: number | null = 7, from = '', to = '', broker: string | null = null, country: string | null = null, shown = 60, left = false, turn = 0, loaded: Date | null = null, failed = false;
+  const brokerName = (s: string) => list.find((b) => b.slug === s)?.name ?? s;
+  const say = (t: string) => { $('msg').textContent = t; $('msg').hidden = !t; };
+  const setRange = () => { if (preset === null) return; const t = today(); to = preset === 1 ? plus(t, -1) : t; from = preset <= 1 ? to : plus(t, 1 - preset); };
+
+  function row(on: boolean, name: string, sub: string, n: number, img: string, flag: boolean, pick: () => void) {
+    const li = el('li'), b = el('button', `row${n ? '' : ' nil'}`) as HTMLButtonElement, t = el('span', '', name); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+    const i = document.createElement('img'); if (img) i.src = img; else i.style.visibility = 'hidden'; i.alt = ''; if (flag) i.className = 'flag'; i.addEventListener('error', () => { i.style.visibility = 'hidden'; });
+    if (sub) t.append(el('small', '', sub)); b.append(i, t, el('b', '', num(n))); b.addEventListener('click', () => { pick(); shown = 60; draw(); $('log').scrollTop = 0; }); li.append(b); return li;
+  }
+  function chart(l: Hit[]) {
+    const slots: { key: string; label: string; tick: string; n: number }[] = [], days = Math.round((date(to).getTime() - date(from).getTime()) / 864e5) + 1;
+    const mode = days === 1 ? 'hour' : days <= 92 ? 'day' : 'month';
+    if (mode === 'hour') for (let h = 0; h < 24; h++) slots.push({ key: two(h), label: `${two(h)}:00 đến ${two(h)}:59`, tick: `${two(h)}h`, n: 0 });
+    else for (let d = from; d <= to; d = plus(d, 1)) { const key = mode === 'day' ? d : d.slice(0, 7); if (slots.at(-1)?.key !== key) slots.push({ key, label: mode === 'day' ? long(d) : `Tháng ${key.slice(5)}/${key.slice(0, 4)}`, tick: mode === 'day' ? short(d) : `${key.slice(5)}/${key.slice(0, 4)}`, n: 0 }); }
+    const at = new Map(slots.map((s) => [s.key, s]));
+    for (const h of l) { const d = dayOf(h), s = at.get(mode === 'hour' ? (timed(h) ? two(when(h).getHours()) : '') : mode === 'day' ? d : d.slice(0, 7)); if (s) s.n += h.n; }
+    const top = slots.reduce((a, b) => (b.n > a.n ? b : a)), idle = top.n ? `Cao nhất: ${top.label}, ${num(top.n)} click` : '';
+    const box = $('bars'); box.className = `bars${slots.length > 45 ? ' thin' : ''}`; box.setAttribute('aria-label', `Biểu đồ click. ${idle || 'Chưa có click.'}`);
+    box.replaceChildren(...slots.map((s) => { const c = el('div', 'bar'), i = el('i'); i.style.height = s.n ? `max(3px, ${(s.n / top.n) * 100}%)` : '0'; c.append(i); return c; }));
+    $('say').textContent = idle;
+    // Works for a mouse and for a finger dragged along the bars.
+    box.onpointermove = box.onpointerdown = (e) => { const r = box.getBoundingClientRect(), k = Math.min(slots.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * slots.length))); [...box.children].forEach((c, j) => c.classList.toggle('on', j === k)); $('say').textContent = `${slots[k].label}: ${num(slots[k].n)} click`; };
+    box.onpointerleave = () => { [...box.children].forEach((c) => c.classList.remove('on')); $('say').textContent = idle; };
+    $('axis').replaceChildren(...[...new Set([0, Math.floor((slots.length - 1) / 2), slots.length - 1])].map((k) => { const s = el('span', '', slots[k].tick), edge = slots.length > 14; s.style.left = `${((k + .5) / slots.length) * 100}%`; if (edge && k === 0) s.style.cssText = 'left:0;transform:none'; if (edge && k === slots.length - 1) s.style.cssText = 'left:auto;right:0;transform:none'; return s; }));
+    $('tb').replaceChildren(...slots.filter((s) => s.n).map((s) => { const tr = el('tr'); tr.append(el('td', '', s.label), el('td', '', num(s.n))); return tr; }));
+  }
+  function draw() {
+    const inB = hits.filter((h) => country === null || h.country === country), inC = hits.filter((h) => broker === null || h.broker === broker), l = inC.filter((h) => country === null || h.country === country);
+    document.querySelectorAll<HTMLElement>('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.p) === preset)));
+    const f = $<HTMLInputElement>('from'), t = $<HTMLInputElement>('to'); f.value = from; t.value = to; f.max = t.max = today(); f.min = t.min = plus(today(), -399);
+    const n = total(l), old = total(l.filter((h) => !timed(h)));
+    const span = from === to ? `ngày ${long(from)}` : `từ ${short(from)} đến ${long(to)}`;
+    $('sum').textContent = !loaded ? (failed ? `Chưa tải được click ${span}` : `Đang tải click ${span}`) : `${num(n)} click ${span}`;
+    $('note').textContent = !loaded ? '' : [n ? 'Đây là số lượt click, không phải số người.' : 'Chưa có click nào trong khoảng này.', old ? `${num(old)} click cũ chỉ lưu ngày, không có giờ.` : '', more ? 'Quá nhiều dữ liệu, chỉ hiện phần mới nhất. Hãy chọn khoảng ngày ngắn hơn.' : '', loaded ? `Cập nhật lúc ${two(loaded.getHours())}:${two(loaded.getMinutes())}.` : ''].filter(Boolean).join(' ');
+    const chip = (text: string, off: () => void) => { const b = el('button', 'btn', `${text} ×`) as HTMLButtonElement; b.type = 'button'; b.setAttribute('aria-label', `Bỏ lọc ${text}`); b.addEventListener('click', () => { off(); draw(); }); return b; };
+    $('pick').replaceChildren(...(broker !== null ? [chip(brokerName(broker), () => { broker = null; })] : []), ...(country !== null ? [chip(place(country), () => { country = null; })] : []));
+    chart(l);
+    const slugs = [...new Set([...list.map((b) => b.slug), ...hits.map((h) => h.broker)])].map((s) => ({ s, n: total(inB.filter((h) => h.broker === s)) })).sort((a, b) => b.n - a.n);
+    $('brokers').replaceChildren(...slugs.map(({ s, n }) => row(broker === s, brokerName(s), list.find((b) => b.slug === s)?.paid === false ? 'Chưa gắn link affiliate' : '', n, `/logos/${s}.webp`, false, () => { broker = broker === s ? null : s; })));
+    const places = [...new Set(hits.map((h) => h.country))].map((c) => ({ c, n: total(inC.filter((h) => h.country === c)) })).filter((x) => x.n || x.c === country).sort((a, b) => b.n - a.n);
+    $('nb').textContent = `(${slugs.length})`; $('nc').textContent = places.length ? `(${places.length})` : '';
+    $('countries').replaceChildren(...(places.length ? places.map(({ c, n }) => row(country === c, place(c), '', n, c && `/flags/${c}.svg`, true, () => { country = country === c ? null : c; })) : [el('li', 'soft', 'Nước sẽ hiện ở đây khi có click.')]));
+    const parts: HTMLElement[] = [];
+    for (const h of l.slice(0, shown)) {
+      const x = el('div', 'hit'), p = el('p'), w = when(h); p.append(el('b', '', brokerName(h.broker)), ` từ ${place(h.country)}${h.n > 1 ? `, ${num(h.n)} lượt` : ''}`, el('br'), el('span', 'small soft', h.page === '/' ? 'Trang chủ' : h.page || 'Không rõ trang'));
+      const t = el('p'); t.append(el('b', '', timed(h) ? `${two(w.getHours())}:${two(w.getMinutes())}:${two(w.getSeconds())}` : 'Không có giờ'), el('br'), el('span', 'small soft', long(dayOf(h)))); x.append(t, p); parts.push(x);
+    }
+    $('log').replaceChildren(...(parts.length ? parts : [el('p', 'soft', 'Mỗi lượt click sẽ hiện giờ, sàn, nước và trang.')])); left = l.length > shown;
+  }
+  const show = (on: boolean) => { $('gate').hidden = on; for (const i of ['app', 'again', 'bye', 'phone']) $(i).hidden = !on; };
+  async function load() {
+    const me = ++turn; setRange();
+    try {
+      const q = new URLSearchParams({ from: utc(from), to: utc(plus(to, 1)), fromDay: from, toDay: to });
+      const [r, b] = await Promise.all([fetch(`/api/clicks?${q}`, { cache: 'no-store' }), fetch('/app/brokers.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : null)).catch(() => null)]);
+      const j = await r.json(); if (me !== turn) return;
+      if (b) list = b;
+      if (r.status === 401) { say(''); show(false); return; }
+      if (!r.ok) throw new Error(j.error);
+      hits = j.rows; more = j.more; loaded = new Date(); failed = false; say(''); show(true); draw();
+    } catch (e: any) {
+      if (me !== turn) return;
+      failed = true; $('again').hidden = false; if (!$('app').hidden) draw();
+      const net = e instanceof TypeError || e instanceof SyntaxError;
+      say(`${net ? 'Không tải được số liệu. Kiểm tra mạng rồi bấm Làm mới.' : e.message}${loaded ? ` Số liệu bên dưới là của lần tải lúc ${two(loaded.getHours())}:${two(loaded.getMinutes())}.` : ''}`);
+    }
+  }
+  // Old figures must never sit under a new date range.
+  const change = () => { failed = false; hits = []; loaded = null; more = false; shown = 60; for (const i of ['log', 'countries', 'brokers']) $(i).scrollTop = 0; setRange(); $('app').hidden || draw(); load(); };
+  document.querySelectorAll<HTMLElement>('[data-p]').forEach((b) => b.addEventListener('click', () => { preset = Number(b.dataset.p); change(); }));
+  for (const id of ['from', 'to']) $(id).addEventListener('change', () => { const v = $<HTMLInputElement>(id).value; if (!v || v > today()) return draw(); preset = null; if (id === 'from') { from = v; if (to < v) to = v; } else { to = v; if (from > v) from = v; } change(); });
+  // The list grows by itself as it is scrolled.
+  $('log').addEventListener('scroll', () => { const b = $('log'); if (left && b.scrollTop + b.clientHeight > b.scrollHeight - 300) { shown += 60; draw(); } });
+  $('again').addEventListener('click', load);
+  const post = async (path: string, body: object) => { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
+  const why = (x: any) => say(x instanceof TypeError || x instanceof SyntaxError ? 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.' : x.message);
+  const join = async (key: string) => { try { await post('/api/clicks/connect', { key }); $<HTMLInputElement>('key').value = ''; await load(); } catch (x) { why(x); } };
+  if (matchMedia('(pointer: coarse)').matches) $<HTMLInputElement>('key').type = 'text'; // a short code is easier to type when it can be seen
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); join($<HTMLInputElement>('key').value.trim()); });
+  const nice = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`, qr = $<HTMLDialogElement>('qr');
+  $('phone').addEventListener('click', async () => {
+    try {
+      const { code } = await post('/api/clicks/code', {}), q = qrcode(0, 'M'); q.addData(`${qr.dataset.url}#ma=${code}`); q.make();
+      $('qr-img').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); $('qr-code').textContent = nice(code); say(''); qr.showModal();
+    } catch (x) { why(x); }
+  });
+  $('qr-x').addEventListener('click', () => qr.close());
+  $('bye').addEventListener('click', async () => { if (!confirm('Ngắt kết nối thiết bị này? Lần sau bạn cần nhập lại khóa quản trị.')) return; try { await post('/api/clicks/disconnect', {}); turn++; hits = []; loaded = null; show(false); } catch { say('Chưa ngắt được. Kiểm tra mạng rồi thử lại.'); } });
+  setInterval(() => { if (!document.hidden && !$('app').hidden) load(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) load(); });
+
+  // Install help, only while the page is still open inside a browser.
+  // The part after # never reaches the server or its logs. It is taken off the address at once.
+  const code = location.hash.match(/^#ma=([A-Z2-9]{8})$/)?.[1]; if (code) history.replaceState(null, '', location.pathname);
+  const inApp = location.protocol === 'app:' || matchMedia('(display-mode: standalone)').matches || !!(navigator as any).standalone;
+  const ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!inApp) {
+    $('tip').hidden = false; $('tip-t').textContent = ios ? 'Cài trước rồi hãy kết nối: mở trang này bằng Safari, bấm Chia sẻ, chọn Thêm vào Màn hình chính, rồi mở biểu tượng SV Clicks.' + (code ? ` Khi được hỏi, nhập mã ${nice(code)}.` : '') : 'Để mở như một ứng dụng riêng: trong menu của Chrome hoặc Edge, chọn Cài đặt ứng dụng (Install app).';
+    let ask: any = null; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; $('tip-t').textContent = 'Cài lên thiết bị này để mở bằng một biểu tượng riêng.'; $('install').hidden = false; });
+    $('install').addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('install').hidden = true; });
+    addEventListener('appinstalled', () => { $('tip').hidden = true; });
+  }
+  // An iPhone keeps Safari and the installed app apart, so there the code is saved for the app instead of being used up here.
+  load().then(() => { if (code && !$('gate').hidden && (inApp || !ios)) join(code); });
+</script>

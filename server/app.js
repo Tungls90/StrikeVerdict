@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { createHmac, randomBytes, randomInt, timingSafeEqual, createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import express from 'express';
@@ -19,7 +19,24 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
   // Changes every day, so the address itself is never stored.
   const ipHash = (req) => createHmac('sha256', salt).update(`${new Date().toISOString().slice(0, 10)}|${clientIp(req)}`).digest('hex');
   const sha = (s) => createHash('sha256').update(s).digest();
-  const isAdmin = (req) => adminToken.length >= 24 && timingSafeEqual(sha(req.get('authorization') ?? ''), sha(`Bearer ${adminToken}`));
+  const isKey = (k) => adminToken.length >= 24 && timingSafeEqual(sha(k), sha(adminToken));
+  const isAdmin = (req) => isKey((req.get('authorization') ?? '').match(/^Bearer (.+)$/)?.[1] ?? '');
+  // The click app keeps a pass instead of the admin key. A pass can only read click totals, and changing ADMIN_TOKEN ends every pass.
+  const PASS = 'sv_clicks', passFor = (exp) => `${exp}.${createHmac('sha256', adminToken).update(`clicks|${exp}`).digest('hex')}`;
+  const cookie = { httpOnly: true, secure: true, sameSite: 'strict', path: '/api/clicks' };
+  const givePass = (res) => res.cookie(PASS, passFor(Date.now() + 390 * 864e5), { ...cookie, maxAge: 390 * 864e5 });
+  const hasPass = (req) => {
+    const v = (req.get('cookie') ?? '').match(/(?:^|; )sv_clicks=(\d{13}\.[0-9a-f]{64})(?:;|$)/)?.[1];
+    return !!v && adminToken.length >= 24 && timingSafeEqual(sha(v), sha(passFor(v.slice(0, 13)))) && Number(v.slice(0, 13)) > Date.now();
+  };
+  // A connected device can show one short code at a time, so a phone joins without the long key. It works once, for ten minutes, and ten wrong tries end it.
+  let pair = null;
+  const newCode = () => { pair = { code: Array.from({ length: 8 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[randomInt(31)]).join(''), until: Date.now() + 6e5, tries: 0 }; return pair.code; };
+  const useCode = (typed) => {
+    const c = typed.toUpperCase().replace(/[\s-]/g, ''); if (!pair || c.length !== 8) return false;
+    const ok = Date.now() < pair.until && timingSafeEqual(sha(c), sha(pair.code)); if (ok || ++pair.tries >= 10) pair = null;
+    return ok;
+  };
   const sameSite = (req) => {
     const from = req.get('sec-fetch-site'); if (from) return from === 'same-origin';
     const origin = req.get('origin'); if (!origin) return true;
@@ -42,8 +59,8 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
     approvals?.seen(host);
     if (host === `www.${site.host}`) return res.redirect(301, site.origin + (req.originalUrl.startsWith('/') ? req.originalUrl : '/'));
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' });
-    // Keeps the temporary Hostinger address and the admin page out of search results.
-    if (host !== site.host || /^\/admin(\/|$)/i.test(req.path)) res.set('X-Robots-Tag', 'noindex');
+    // Keeps the temporary Hostinger address and the private pages out of search results.
+    if (host !== site.host || /^\/(admin|app)(\/|$)/i.test(req.path)) res.set('X-Robots-Tag', 'noindex');
     next();
   });
   app.use(compression());
@@ -86,6 +103,20 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
     if (table !== 'reports' || !['done', 'pending'].includes(status) || !Number.isSafeInteger(id)) return res.status(400).json({ error: 'Not a valid change.' });
     if (!store) return res.status(503).json({ error: 'The report store could not be opened. Check the runtime logs.' });
     store.setStatus(id, status); res.json({ ok: true });
+  });
+  // The click app at /app/. Its owner reads Vietnamese, so its messages are in Vietnamese.
+  api.post('/clicks/connect', (req, res) => {
+    const k = text(req.body.key, 500); if (isKey(k) || useCode(k)) return givePass(res).json({ ok: true });
+    res.status(401).json({ error: 'Mã không đúng hoặc đã hết hạn. Tạo mã mới trên máy tính, hoặc nhập ADMIN_TOKEN trên Hostinger.' });
+  });
+  api.post('/clicks/code', (req, res) => (hasPass(req) ? res.json({ code: newCode() }) : res.status(401).json({ error: 'Thiết bị này chưa được kết nối.' })));
+  api.post('/clicks/disconnect', (req, res) => res.clearCookie(PASS, cookie).json({ ok: true }));
+  api.get('/clicks', (req, res) => {
+    if (!hasPass(req)) return res.status(401).json({ error: 'Thiết bị này chưa được kết nối.' });
+    const { from, to, fromDay, toDay } = req.query, is = (v, re) => typeof v === 'string' && re.test(v), day = /^\d{4}-\d\d-\d\d$/, minute = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
+    if (!is(from, minute) || !is(to, minute) || !is(fromDay, day) || !is(toDay, day)) return res.status(400).json({ error: 'Khoảng ngày không hợp lệ.' });
+    if (!store) return res.status(503).json({ error: 'Máy chủ không mở được kho số liệu. Hãy xem nhật ký trên Hostinger.' });
+    givePass(res).json(store.hits({ from, to, fromDay, toDay }));
   });
   api.use((req, res) => res.status(404).json({ error: 'Not found.' }));
   app.use('/api', api);

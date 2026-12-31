@@ -39,6 +39,9 @@ Bài mới nằm trên GitHub (nhánh `article/...`). Máy chủ xem 3 phút m�
 
 Không điền ba biến này trên máy cá nhân, vì bản chạy trên máy sẽ tranh việc với bản trên web.
 
+## Ứng dụng xem click
+Mở `/app/` trên máy tính hoặc điện thoại, cài thành ứng dụng, rồi nhập `ADMIN_TOKEN` một lần. Để thêm điện thoại, bấm **Kết nối điện thoại** trên máy tính rồi quét mã QR (mã dùng một lần, 10 phút). Thiết bị chỉ giữ thẻ đọc số click trong khoảng 13 tháng, tự gia hạn mỗi lần mở, và không lưu khóa. Mất máy thì đổi `ADMIN_TOKEN` để ngắt mọi thiết bị. Danh sách sàn lấy từ `src/data/brokers.ts` mỗi lần làm mới, nên sàn mới tự hiện sau khi đăng.
+
 ## Sửa ở đâu
 | Việc | File |
 |---|---|
