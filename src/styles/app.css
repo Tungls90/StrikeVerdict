@@ -17,7 +17,7 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; }
 .top h1, .top .btn { white-space: nowrap; } .top .btn, .foot .btn { border-color: transparent; color: var(--soft); padding-inline: .6rem; }
 .gate { max-width: 28rem; margin-inline: auto; padding-block: 2rem; display: grid; gap: 1.25rem; } .gate form { display: grid; gap: .75rem; }
 input { min-height: 2.75rem; padding: .4rem .75rem; background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--radius-control); width: 100%; min-width: 0; color-scheme: dark; }
-.tip { padding: .9rem 1rem; background: var(--raised); border-radius: var(--radius-panel); } .tip { margin-bottom: .75rem; } .foot { padding-bottom: 2rem; } .foot .btn { margin-left: -.6rem; text-decoration: underline; text-underline-offset: .25em; } .tip .btn { margin-top: .75rem; }
+.tip { padding: .9rem 1rem; background: var(--raised); border-radius: var(--radius-panel); } .tip { margin-bottom: .75rem; } .foot { padding-bottom: 2rem; } .foot { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-left: -.6rem; } .foot .btn { text-decoration: underline; text-underline-offset: .25em; } .tip .btn { margin-top: .75rem; }
 .msg { padding: .7rem 1rem; background: var(--below-deep); border-radius: var(--radius-control); }
 
 .when { display: grid; gap: .75rem; padding-block: .5rem 1.25rem; } .pre { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; } .pre .btn { padding-inline: .3rem; }

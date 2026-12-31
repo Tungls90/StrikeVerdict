@@ -86,6 +86,14 @@ test('the click app: one key entry, then a pass that only reads clicks', async (
   assert.deepEqual((await call('/app/brokers.json')).json.map((b) => b.slug).sort(), Object.keys(links).filter((k) => k !== '_readme').sort());
   const m = JSON.parse((await call('/app/manifest.webmanifest')).text); for (const i of m.icons) assert.equal((await call(i.src)).status, 200);
 });
+test('the owner can leave their own clicks out, and count them again', async () => {
+  const total = () => store.clicks(30).brokers.reduce((s, r) => s + r.n, 0), go = (cookie) => call('/go/deriv', { headers: { 'x-real-ip': '1.1.1.1', 'user-agent': 'Mozilla/5.0 Chrome/140', referer: 'https://strikeverdict.com/', ...(cookie && { cookie }) } });
+  const on = await send({ skip: true }, {}, '/api/clicks/mine'), cookie = on.headers['set-cookie'][0].split(';')[0], start = total(); assert.deepEqual(on.json, { skip: true });
+  const r = await go(`a=b; ${cookie}`); assert.equal(r.status, 302); assert.equal(r.headers.location, new URL(links.deriv.url).href); assert.equal(total(), start);
+  assert.deepEqual((await call('/api/clicks/mine', { headers: { cookie } })).json, { skip: true }); assert.deepEqual((await call('/api/clicks/mine')).json, { skip: false });
+  const off = await send({ skip: false }, { cookie }, '/api/clicks/mine'); assert.match(off.headers['set-cookie'][0], /^sv_mine=;.*Expires=Thu, 01 Jan 1970/); await go(); assert.equal(total(), start + 1);
+  assert.equal((await send({ skip: true }, { origin: 'https://evil.test' }, '/api/clicks/mine')).status, 400);
+});
 test('a phone joins with a code that works once', async () => {
   const join1 = (key) => send({ key }, {}, '/api/clicks/connect'), cookie = (await join1(TOKEN)).headers['set-cookie'][0].split(';')[0], code = async () => (await send({}, { cookie }, '/api/clicks/code')).json.code;
   assert.equal((await send({}, {}, '/api/clicks/code')).status, 401);

@@ -43,8 +43,11 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
     try { return [req.get('host'), site.host].includes(new URL(origin).host); } catch { return false; }
   };
 
+  // The owner can mark a browser so that its own clicks are left out. The mark holds no identity, and only that browser is affected.
+  const MINE = 'sv_mine', isOwner = (req) => /(?:^|; )sv_mine=1(?:;|$)/.test(req.get('cookie') ?? ''), mine = { ...cookie, path: '/' };
   /** The page of ours that a broker click came from, '' when the browser does not say, or null when the click should not be counted. */
   const clickedOn = (req) => {
+    if (isOwner(req)) return null;
     if (req.method !== 'GET' || /prefetch|preview/i.test(`${req.get('sec-purpose')} ${req.get('purpose')}`) || /bot|crawl|spider|slurp|preview|headless|curl|wget|python/i.test(req.get('user-agent') ?? 'bot')) return null;
     if (!req.get('referer')) return req.get('sec-fetch-site') === 'same-origin' ? '' : null;
     try {
@@ -111,6 +114,9 @@ export function createApp({ dist, siteUrl, adminToken = '', country, store, news
   });
   api.post('/clicks/code', (req, res) => (hasPass(req) ? res.json({ code: newCode() }) : res.status(401).json({ error: 'Thiết bị này chưa được kết nối.' })));
   api.post('/clicks/disconnect', (req, res) => res.clearCookie(PASS, cookie).json({ ok: true }));
+  // No key needed: it changes nothing but whether this one browser is counted.
+  api.get('/clicks/mine', (req, res) => res.json({ skip: isOwner(req) }));
+  api.post('/clicks/mine', (req, res) => { const skip = req.body.skip === true; (skip ? res.cookie(MINE, '1', { ...mine, maxAge: 390 * 864e5 }) : res.clearCookie(MINE, mine)).json({ skip }); });
   api.get('/clicks', (req, res) => {
     if (!hasPass(req)) return res.status(401).json({ error: 'Thiết bị này chưa được kết nối.' });
     const { from, to, fromDay, toDay } = req.query, is = (v, re) => typeof v === 'string' && re.test(v), day = /^\d{4}-\d\d-\d\d$/, minute = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;

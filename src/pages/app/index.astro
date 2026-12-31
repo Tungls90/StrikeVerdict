@@ -14,6 +14,7 @@ const here = new URL('/app/', Astro.site).href;
   <header class="top in"><img src="/favicon.svg" width="30" height="30" alt="" /><h1>StrikeVerdict Clicks</h1><button class="btn wide" id="phone" type="button" hidden>Kết nối điện thoại</button><button class="btn" id="again" type="button" hidden>Làm mới</button></header>
   <main class="in">
     <p class="msg" id="msg" role="alert" hidden></p>
+    <p class="tip" id="mine-t" role="status" hidden></p>
     <div class="tip" id="tip" hidden><p id="tip-t"></p><button class="btn btn-main" id="install" type="button" hidden>Cài ứng dụng</button></div>
     <section class="gate" id="gate" hidden>
       <div><h2>Kết nối thiết bị này</h2><p class="soft">Nhập mã 8 ký tự hiện trên máy tính, hoặc khóa quản trị, chỉ một lần. Sau đó chỉ cần bấm biểu tượng là xem được. Thiết bị chỉ được quyền xem số click và không lưu khóa.</p></div>
@@ -34,7 +35,7 @@ const here = new URL('/app/', Astro.site).href;
         <section class="side"><h2>Từng lượt click</h2><div class="log box" id="log" tabindex="0" role="region" aria-label="Từng lượt click"></div></section>
       </div>
     </div>
-    <p class="foot"><button class="btn" id="bye" type="button" hidden>Ngắt kết nối thiết bị này</button></p>
+    <p class="foot"><button class="btn" id="mine" type="button">Không đếm click của tôi</button><button class="btn" id="bye" type="button" hidden>Ngắt kết nối thiết bị này</button></p>
   </main>
   <dialog id="qr" aria-labelledby="qr-h" data-url={here}><h2 id="qr-h">Kết nối điện thoại</h2>
     <div class="code" id="qr-img"></div><p class="big" id="qr-code"></p>
@@ -146,6 +147,15 @@ const here = new URL('/app/', Astro.site).href;
   });
   $('qr-x').addEventListener('click', () => qr.close());
   $('bye').addEventListener('click', async () => { if (!confirm('Ngắt kết nối thiết bị này? Lần sau bạn cần nhập lại khóa quản trị.')) return; try { await post('/api/clicks/disconnect', {}); turn++; hits = []; loaded = null; show(false); } catch { say('Chưa ngắt được. Kiểm tra mạng rồi thử lại.'); } });
+  // Browsers and the installed apps keep separate marks, so the Windows program sends the owner to the browser they browse with.
+  const MINE = '#khong-dem'; let skip = false;
+  const mark = (t = '') => { $('mine').textContent = skip ? 'Đếm lại click của tôi' : 'Không đếm click của tôi'; if (t) { $('mine-t').textContent = t; $('mine-t').hidden = false; scrollTo(0, 0); } };
+  const setMine = async (v: boolean) => { try { skip = (await post('/api/clicks/mine', { skip: v })).skip === true; say(''); mark(skip ? 'Xong. Click của bạn từ trình duyệt này không bị đếm nữa. Nếu dùng thêm trình duyệt khác, hãy bấm nút này ở đó.' : 'Click của bạn từ trình duyệt này được đếm lại.'); } catch (x) { why(x); } };
+  $('mine').addEventListener('click', () => {
+    if (location.protocol === 'app:') { open($('qr').dataset.url + MINE); mark('Đã mở trình duyệt để tắt đếm ở đó. Dùng nhiều trình duyệt thì mở strikeverdict.com/app/#khong-dem trong từng trình duyệt.'); }
+    else if (inApp && ios) mark('Trên iPhone, hãy mở Safari và vào strikeverdict.com/app/#khong-dem để tắt đếm cho Safari.');
+    else setMine(!skip);
+  });
   setInterval(() => { if (!document.hidden && !$('app').hidden) load(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) load(); });
 
@@ -160,6 +170,8 @@ const here = new URL('/app/', Astro.site).href;
     $('install').addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('install').hidden = true; });
     addEventListener('appinstalled', () => { $('tip').hidden = true; });
   }
+  if (location.hash === MINE) { history.replaceState(null, '', location.pathname); setMine(true); }
+  else if (location.protocol !== 'app:') fetch('/api/clicks/mine', { cache: 'no-store' }).then((r) => r.json()).then((j) => { skip = j.skip === true; mark(); }).catch(() => {});
   // An iPhone keeps Safari and the installed app apart, so there the code is saved for the app instead of being used up here.
   load().then(() => { if (code && !$('gate').hidden && (inApp || !ios)) join(code); });
 </script>
