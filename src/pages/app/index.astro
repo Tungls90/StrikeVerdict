@@ -57,7 +57,7 @@ const here = new URL('/app/', Astro.site).href;
   const region = new Intl.DisplayNames(['vi'], { type: 'region' }), place = (c: string) => { try { return c ? region.of(c)! : 'Không rõ nước'; } catch { return c; } };
   const total = (l: Hit[]) => l.reduce((s, h) => s + h.n, 0);
 
-  let hits: Hit[] = [], list: Broker[] = [], more = false, preset: number | null = 7, from = '', to = '', broker: string | null = null, country: string | null = null, shown = 60, left = false, turn = 0, loaded: Date | null = null, failed = false;
+  let hits: Hit[] = [], list: Broker[] = [], more = false, preset: number | null = 0, from = '', to = '', broker: string | null = null, country: string | null = null, shown = 60, left = false, turn = 0, loaded: Date | null = null, failed = false;
   const brokerName = (s: string) => list.find((b) => b.slug === s)?.name ?? s;
   const say = (t: string) => { $('msg').textContent = t; $('msg').hidden = !t; };
   const setRange = () => { if (preset === null) return; const t = today(); to = preset === 1 ? plus(t, -1) : t; from = preset <= 1 ? to : plus(t, 1 - preset); };
