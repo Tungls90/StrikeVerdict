@@ -28,7 +28,10 @@ const tests = [{ label: 'Advertised', pay: `${top}%`, need: `${breakEven(top).to
         <div class="w"><dt>Licence</dt><dd>{b.regulationShort}</dd></div><div class="w"><dt>Regulator alerts</dt><dd>{b.warningCount > 0 ? <a class="flag" href="#alerts" data-alerts={b.slug} data-n={b.warningCount}>{b.warningCount} found</a> : 'None found'}</dd></div><div class="w"><dt>Platforms</dt><dd>{b.platforms}</dd></div><div class="w"><dt>Payment methods</dt><dd>{d.methods}</dd></div></dl>
       <div class="go"><Visit b={b} /><p class="small soft">{b.isAffiliate ? 'Paid link: we may earn a commission. ' : ''}Your whole stake is at risk on every trade.</p></div>
     </section>
-    {b.promo && <aside class="promo" aria-label={`${b.name} offer`}><div><h2 class="h-small">{b.promo.title}</h2><p>Deposit {money(b.promo.minDeposit)} or more at {b.name} with our partner code <strong class="promo-c">{b.promo.code}</strong>. Our link carries the code. If it is not filled in when you deposit, type it yourself.</p></div><p class="small soft">{b.promo.terms} <a href="#bonuses">What the bonus really costs</a></p></aside>}
+    {b.promo && <aside class="promo" aria-label={`${b.name} offer`}><p class="promo-n" aria-hidden="true">+{b.promo.percent}%</p>
+      <div><h2 class="h-small">{b.promo.percent}% deposit bonus with our code</h2><p>Deposit <strong>{money(b.promo.minDeposit)}</strong> or more at {b.name}. Our link carries the code. If it is not filled in when you deposit, type it yourself.</p></div>
+      <div class="promo-go"><p><span class="small">Code</span> <strong class="promo-c">{b.promo.code}</strong></p><Visit b={b} /></div>
+      <p class="promo-t small">{b.promo.terms} <a href="#bonuses">What the bonus really costs</a></p></aside>}
     <div class="review">
       <article>
         <div class="sides" id="pros"><div class="up"><h2 class="h-small">Pros</h2><ul>{b.strengths.map((x) => <li>{x}</li>)}</ul></div><div class="down"><h2 class="h-small">Cons</h2><ul>{b.drawbacks.map((x) => <li>{x}</li>)}</ul></div></div>

@@ -24,7 +24,7 @@ export type Broker = {
   avoidIf: string;
   sources: Source[];
   /** A sign-up offer carried by our partner link, always shown with its conditions */
-  promo?: { title: string; code: string; minDeposit: number; terms: string };
+  promo?: { percent: number; code: string; minDeposit: number; terms: string };
   /** Only when it differs from site.checked */
   checked?: { date: string; label: string };
 };
@@ -121,7 +121,7 @@ const raw: Broker[] = [
   {
     slug: 'pocket-option', name: 'Pocket Option', mark: 'PO',
     promo: {
-      title: '50% deposit bonus with our code', code: 'WELCOME50', minDeposit: 10,
+      percent: 50, code: 'WELCOME50', minDeposit: 10,
       terms: 'You must trade a set amount before bonus profits can be withdrawn. Read the current terms at Pocket Option before you accept. The bonus is optional.',
     },
     bestFor: 'Asset choice and copy trading',
