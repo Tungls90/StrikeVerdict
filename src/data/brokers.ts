@@ -23,6 +23,8 @@ export type Broker = {
   strengths: string[]; drawbacks: string[];
   avoidIf: string;
   sources: Source[];
+  /** A sign-up offer carried by our partner link, always shown with its conditions */
+  promo?: { title: string; code: string; terms: string };
   /** Only when it differs from site.checked */
   checked?: { date: string; label: string };
 };
@@ -118,6 +120,10 @@ const raw: Broker[] = [
   },
   {
     slug: 'pocket-option', name: 'Pocket Option', mark: 'PO',
+    promo: {
+      title: '50% deposit bonus for new accounts', code: 'WELCOME50',
+      terms: 'The bonus has a trading condition. In a DayTrading.com test, a $50 deposit gave $25 extra and needed $1,250 of trading before bonus profits could be withdrawn. Terms can change, so read them at Pocket Option before you accept. The bonus is optional.',
+    },
     bestFor: 'Asset choice and copy trading',
     summary: 'A broad range of assets, copy trading and a $5 minimum. It also has one of the heaviest warning records in this group, including entries from the CFTC and ASIC.',
     founded: '2017', entity: 'FX Trading LLC, Costa Rica (reported)',
