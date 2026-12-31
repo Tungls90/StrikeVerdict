@@ -54,7 +54,7 @@
 .quiz-main .btn-quiet { padding-inline: 0; }
 .quiz-step[data-step=result]:not([hidden]) { display: flex; flex-direction: column; align-items: start; } .quiz-step[data-step=result] h3 { order: -1; } .quiz-step[data-step=result] > .small { order: 8; } #quiz-again { order: 9; } #quiz-also { order: 7; margin-bottom: var(--s3); }
 .qres { width: 100%; padding: var(--s4) 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .7rem var(--s4); align-items: center; } .qres .pc { grid-column: 1 / -1; } .qres .who p > * { display: block; } .qres .who .small { font-size: .925rem; font-weight: 520; font-stretch: 100%; } .qres .who .flag { color: var(--below); }
-@media (max-width: 860px) { .quiz { grid-template-columns: 1fr; } .quiz-logos { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .4rem; margin: 0; } .quiz-logos .blogo { width: 100%; height: auto; } .quiz-side p { min-height: 0; } }
+@media (max-width: 860px) { .quiz { grid-template-columns: 1fr; } .quiz-logos { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .4rem; margin: 0; } .quiz-logos .blogo { width: 100%; height: auto; } .quiz-side p { min-height: 0; } }
 @media (max-width: 480px) { .qres { grid-template-columns: 1fr; } .qres .btn-visit { order: 3; } }
 
 /* Contract types */

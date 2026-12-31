@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro'; import PayoutGap from '../../compon
 const labels = ['Regulation', 'Regulator alerts', 'Minimum deposit', 'Payout', 'EUR/USD payout in quiet hours', 'Win rate to break even', 'Expiries', 'Fees', 'Platforms', 'Demo account', 'Copy trading', 'Best for', 'Avoid if'];
 const data = brokers.map((b) => ({ s: b.slug, n: b.name, w: b.warningCount, rows: [
   b.regulationShort, b.warningCount ? `${b.warningCount} found` : 'None found', `$${b.minDeposit}`,
-  b.payout ? `Up to ${b.payout}%` : 'Varies', `${b.d.test.quiet.join('% to ')}%, tested by BinaryOptions.net`, b.payout ? `${breakEven(b.payout).toFixed(1)}% at the highest payout` : 'Depends on the payout shown',
+  b.payout ? `Up to ${b.payout}%` : 'Varies', b.d.test ? `${b.d.test.quiet.join('% to ')}%, tested by BinaryOptions.net` : 'No published test', b.payout ? `${breakEven(b.payout).toFixed(1)}% at the highest payout` : 'Depends on the payout shown',
   b.expiry ?? 'Not confirmed', b.feesNote, b.platforms, b.demo ? 'Yes' : 'No', b.copy ? 'Yes' : 'Not reported', b.bestFor, b.avoidIf,
 ] }));
 ---

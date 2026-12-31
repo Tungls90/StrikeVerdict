@@ -6,6 +6,7 @@
   "pocket-option": { "url": "https://pocketoption.com/", "affiliate": false },
   "quotex": { "url": "https://quotex.com/", "affiliate": false },
   "binomo": { "url": "https://binomo.com/", "affiliate": false },
+  "stockity": { "url": "https://stockity-r3.com/?a=32c74948a9a0&t=0#auth", "affiliate": true },
   "world-forex": { "url": "https://wforex.com/p/p545845", "affiliate": true },
   "closeoption": { "url": "https://www.closeoption.com/referral/801531752566861", "affiliate": true },
   "gc-option": { "url": "https://en.gcoption.com/?partner_id=6204411", "affiliate": true }

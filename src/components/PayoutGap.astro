@@ -1,13 +1,14 @@
 ---
 import { brokers, breakEven } from '../data/brokers';
 const at = (v: number) => (v - 60) / 40 * 100;
-const list = [...brokers].sort((a, b) => b.d.test.quiet[0] - a.d.test.quiet[0] || a.name.localeCompare(b.name));
+const list = brokers.flatMap(({ slug, name, d }) => (d.test ? [{ slug, name, t: d.test }] : [])).sort((a, b) => b.t.quiet[0] - a.t.quiet[0] || a.name.localeCompare(b.name));
+const untested = brokers.filter((b) => !b.d.test).map((b) => b.name);
 ---
 <p class="gap-key"><span><i class="k-ad"></i>Advertised</span><span><i class="k-busy"></i>Busy hours</span><span><i class="k-quiet"></i>Quiet hours</span></p>
 <div class="scroll" tabindex="0" role="region" aria-label="EUR/USD payouts by broker"><table class="gap">
   <thead><tr><th scope="col">Broker</th><th scope="col" class="gap-c"><span class="sr">Chart</span><span class="gap-ax" aria-hidden="true"><span>60%</span><span>80%</span><span>100%</span></span></th><th scope="col">Advertised</th><th scope="col">Busy</th><th scope="col">Quiet</th><th scope="col">Wins needed when quiet</th></tr></thead>
-  <tbody>{list.map(({ slug, name, d: { test: t } }) => <tr><th scope="row"><a href={`/reviews/${slug}/#payouts`}>{name}</a></th>
+  <tbody>{list.map(({ slug, name, t }) => <tr><th scope="row"><a href={`/reviews/${slug}/#payouts`}>{name}</a></th>
     <td class="gap-c"><span class="gap-t" aria-hidden="true"><i class="k-quiet" style={`left:${at(t.quiet[0])}%;width:${at(t.quiet[1]) - at(t.quiet[0])}%`}></i><i class="k-busy" style={`left:${at(t.busy[0])}%;width:${at(t.busy[1]) - at(t.busy[0])}%`}></i><i class="k-ad" style={`left:${at(t.advertised)}%`}></i></span></td>
     <td>{t.advertised}%</td><td>{t.busy.join('–')}%</td><td>{t.quiet.join('–')}%</td><td>{breakEven(t.quiet[0]).toFixed(0)} in 100</td></tr>)}</tbody>
 </table></div>
-<p class="small soft" style="margin-top:var(--s3)">Payouts on EUR/USD for a five-minute trade (ten minutes at Pocket Option), as published by <a href="https://www.binaryoptions.net/brokers/" rel="nofollow noopener">BinaryOptions.net</a>. We did not run these tests. "Wins needed" uses the lowest quiet-hour figure.</p>
+<p class="small soft" style="margin-top:var(--s3)">Payouts on EUR/USD for a five-minute trade (ten minutes at Pocket Option), as published by <a href="https://www.binaryoptions.net/brokers/" rel="nofollow noopener">BinaryOptions.net</a>. We did not run these tests. "Wins needed" uses the lowest quiet-hour figure.{untested.length > 0 && ` We found no published test for ${untested.join(' or ')}.`}</p>

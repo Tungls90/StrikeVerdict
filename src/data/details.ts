@@ -1,7 +1,7 @@
 /* The long-form part of each review. Our own wording, based on the sources listed in brokers.ts. */
 export type Details = {
-  /** EUR/USD payout, in percent: advertised, then the range BinaryOptions.net saw in busy and quiet hours */
-  test: { advertised: number; busy: [number, number]; quiet: [number, number] };
+  /** EUR/USD payout, in percent: advertised, then the range BinaryOptions.net saw in busy and quiet hours. Leave it out when nobody has published a test. */
+  test?: { advertised: number; busy: [number, number]; quiet: [number, number] };
   accounts: string[]; tiers?: [name: string, deposit: string, gets: string][];
   markets: string[]; payouts: string[]; expiry: string[]; platform: string[];
   payments: string[]; /** One-line answer to "how long do withdrawals take?" */ wait: string; methods: string; bonuses: string[]; support: string[];
@@ -102,6 +102,21 @@ export const details: Record<string, Details> = {
     support: ['Chat starts with a bot. BinaryOptions.net needed several minutes to reach a person, and demo users may not reach one at all.', 'Be careful when an account manager suggests a trade or a top-up. They work for the broker.'],
     verdict: ['Binomo suits small, short trades and offers local payment methods that others lack. Payouts are average and no government supervises it. Its membership of a private dispute body is better than nothing, but it is not a licence.'],
     faq: [['Is Binomo regulated?', 'No government regulator that we could find. It belongs to the Financial Commission, a private dispute body.'], ['Why was my Binomo withdrawal charged?', 'In some countries, a second withdrawal within 24 hours is reported to cost 10%. Ask support to show you the rule that applies to you.']],
+  },
+  stockity: {
+    accounts: ['Status decides your payout and how fast you are paid. Moving from Standard to VIP adds only 2 points of payout, so a bigger deposit is hard to justify on that ground.', 'The status page does not say how much you must deposit for each level. Ask support for the figure before you add money to reach one.'],
+    tiers: [['Standard', 'From $10', 'Payouts up to 83%, 120+ assets, withdrawals in 3 days'], ['Gold', 'Not published', 'Up to 84%, 130+ assets, withdrawals in 24 hours, 3% daily cashback'], ['VIP', 'Not published', 'Up to 85%, 140+ assets, withdrawals in 4 hours, 7% daily cashback, manager'], ['Platinum', 'Not published', 'Up to 85%, 140+ assets, withdrawals in 4 hours, 15% cashback, deposit insurance']],
+    markets: ['Stockity lists more than 120 assets for Standard accounts and more than 140 for VIP. They include currency pairs, commodities, stocks and stock indices.', 'The agreement says its own server is the only official source of prices. You cannot use another chart to dispute a result.'],
+    payouts: ['The ceiling is 83% on a Standard account. You must win 54.6% of your trades at that payout to break even, and more when the ticket shows less.', 'We found no independent test of EUR/USD payouts by time of day. The figures here are the broker\'s own, and the agreement lets it change them.'],
+    expiry: ['One product closes five seconds after you open it. For fixed time trades you choose the closing time yourself. We found no published upper limit, so check the longest time on the demo.'],
+    platform: ['Stockity runs in a browser and in Android and iOS apps. WikiFX reports that it does not support MetaTrader.', 'The demo starts with $10,000 of practice money.'],
+    wait: 'Standard accounts are told to expect 3 days, Gold 24 hours, and VIP and Platinum 4 hours. The agreement also lets the security team delay a payment by up to 10 business days.',
+    payments: ['The minimum deposit and the minimum withdrawal are both $10. Withdrawals are limited to $3,000 a day, $10,000 a week and $40,000 a month.', 'The main trap is clause 8.13. If you withdraw before your trades add up to more than twice your deposit, the fee is 10% of your balance or of your last deposit, whichever is greater. After a $100 deposit, that means staking more than $200 first.', 'Take money out in one go. A second request within 24 hours costs 10% in India and Vietnam, 5% in Indonesia and 2% in Ukraine.'],
+    methods: 'Local banks and e-wallets by country. Binance Pay, Bitcoin, Ethereum and Tether are reported',
+    bonuses: ['If the offer names no other figure, you must trade 40 times the bonus when it is half your deposit or more, and 35 times when it is smaller. Deposit $100, take a $50 bonus, and you must stake $2,000 before you can withdraw freely.', 'You can cancel a bonus when you have no open trade or pending withdrawal. It is easier not to take one.'],
+    support: ['Support is by email at support@stockity.com. Complaints go to complaints@stockity.com, and the agreement promises an answer within 10 business days, which can be extended by 10 more.', 'Stockity uses several web addresses. Our link opened stockity2.com on 31 December 2026, while the agreement names stockity.com. That makes fakes hard to spot, so check that the company name and number at the foot of the page match the ones above.'],
+    verdict: ['Stockity has something many brokers here lack: a company you can look up in a government register. The terms are less friendly. Payouts on a Standard account are low, and a quick test withdrawal costs 10%. Use the demo first, refuse the bonus, and read the withdrawal rules before you deposit.'],
+    faq: [['Is Stockity legit?', 'The company behind it, Verte Securities Limited, is on the Vanuatu regulator\'s list of licensed dealers. That is an offshore licence with limited protection. Ukraine\'s regulator listed Stockity as unlicensed there in April 2025.'], ['Why did Stockity charge 10% on my withdrawal?', 'The agreement sets a 10% fee if you withdraw before trading more than twice your deposit. In India and Vietnam, a second withdrawal within 24 hours also costs 10%.'], ['Which countries does Stockity not accept?', 'Its agreement excludes more than 100 countries and territories, including the US, the UK, Canada, Australia, New Zealand, Japan, Singapore, Brazil, Russia, Zimbabwe, Senegal and most of Europe.']],
   },
   'world-forex': {
     test: { advertised: 90, busy: [87, 89], quiet: [78, 82] },

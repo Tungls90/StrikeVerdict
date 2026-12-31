@@ -3,10 +3,10 @@ import Base from '../../layouts/Base.astro'; import Logo from '../../components/
 import { breakEven, type ListedBroker } from '../../data/brokers'; import { pairs, known } from '../../data/pairs'; import { site } from '../../data/site';
 export const getStaticPaths = () => pairs.map((p) => ({ params: { pair: p.slug }, props: { p } }));
 const { p } = Astro.props, two = [p.a, p.b], [A, B] = two.map(known), path = `/compare/${p.slug}/`, title = `${A} vs ${B}`;
-const alerts = (b: ListedBroker) => (b.warningCount ? `${b.warningCount} found` : 'None found'), span = (r: [number, number]) => `${r[0]}% to ${r[1]}%`;
+const alerts = (b: ListedBroker) => (b.warningCount ? `${b.warningCount} found` : 'None found'), none = 'No published test', span = (r: [number, number]) => `${r[0]}% to ${r[1]}%`;
 const groups: [string, [string, (b: ListedBroker) => string][]][] = [
   ['Safety', [['Licence', (b) => b.regulationShort], ['Regulator alerts', alerts], ['Company', (b) => b.entity]]],
-  ['Payouts on EUR/USD', [['Advertised', (b) => `Up to ${b.d.test.advertised}%`], ['Tested, busy hours', (b) => span(b.d.test.busy)], ['Tested, quiet hours', (b) => span(b.d.test.quiet)], ['Wins needed in quiet hours', (b) => `${breakEven(b.d.test.quiet[1]).toFixed(1)}% to ${breakEven(b.d.test.quiet[0]).toFixed(1)}%`]]],
+  ['Payouts on EUR/USD', [['Advertised', (b) => `Up to ${b.d.test?.advertised ?? b.payout}%`], ['Tested, busy hours', (b) => (b.d.test ? span(b.d.test.busy) : none)], ['Tested, quiet hours', (b) => (b.d.test ? span(b.d.test.quiet) : none)], ['Wins needed in quiet hours', (b) => (b.d.test ? `${breakEven(b.d.test.quiet[1]).toFixed(1)}% to ${breakEven(b.d.test.quiet[0]).toFixed(1)}%` : none)]]],
   ['Costs', [['Minimum deposit', (b) => `$${b.minDeposit}`], ['Minimum trade', (b) => (b.minTrade ? `$${b.minTrade.toFixed(b.minTrade % 1 ? 2 : 0)}` : 'Not confirmed')], ['Fees', (b) => b.feesNote]]],
   ['Trading', [['Expiry times', (b) => b.expiry ?? 'Not confirmed'], ['Assets', (b) => (b.assets ? `About ${b.assets}` : 'Not confirmed')], ['Platforms', (b) => b.platforms], ['Copy trading', (b) => (b.copy ? 'Yes' : 'Not reported')], ['Demo account', (b) => (b.demo ? 'Yes' : 'No')]]],
 ];

@@ -23,6 +23,8 @@ export type Broker = {
   strengths: string[]; drawbacks: string[];
   avoidIf: string;
   sources: Source[];
+  /** Only when it differs from site.checked */
+  checked?: { date: string; label: string };
 };
 
 const DT = (p: string): Source => ({ label: 'DayTrading.com review', url: `https://www.daytrading.com/${p}` });
@@ -203,6 +205,32 @@ const raw: Broker[] = [
     drawbacks: ['No government regulator', 'A second withdrawal in a day can cost 10%', 'Perks push you toward $500 and $1,000 balances'],
     avoidIf: 'You want expiries longer than an hour, or you are in Brazil.',
     sources: [BOR('binomo'), { label: 'Binomo website', url: 'https://binomo.com/en' }, DT('binomo'), WR],
+  },
+  {
+    slug: 'stockity', name: 'Stockity', mark: 'St',
+    bestFor: 'Small trades with an entry in a licence register',
+    summary: 'A fixed-time trading platform with a $10 start and a company we found in the Vanuatu licence register. Standard accounts get payouts of up to 83%, and taking money out before you have traded enough costs 10%.',
+    founded: '2022 (reported)', entity: 'Verte Securities Limited, Vanuatu (700726)',
+    regulationShort: 'Vanuatu VFSC',
+    regulation: [
+      'Stockity is run by Verte Securities Limited. We found the company in the Vanuatu Financial Services Commission\'s list of licensed financial dealers, under number 700726 and marked active, on 31 December 2026. The register names the company. It does not name the Stockity brand or its websites.',
+      'Vanuatu is a light, offshore regulator. The client agreement sends disputes to the courts of Vanuatu, which is a long way to go over a small balance.',
+      'Stockity also shows a badge from Trusted by Traders and calls it an "independent, impartial regulatory body". It is not a government regulator, so do not count it as a second licence.',
+    ],
+    hasLicence: true, minDeposit: 10, minTrade: 1,
+    payout: 83, payoutNote: 'Up to 83% on a Standard account, 84% on Gold and 85% on VIP and Platinum, as stated on its website.',
+    expiry: '5 seconds or longer', longExpiry: false, assets: 120,
+    demo: true, copy: true, mt: false, bonus: true,
+    platforms: 'Own web and mobile apps',
+    fees: 'heavy', feesNote: '10% if you withdraw before trading more than twice your deposit. In India and Vietnam a second withdrawal within 24 hours costs 10%, in Indonesia 5% and in Ukraine 2%. $30 a month after 90 days without activity.',
+    warnings: [
+      { authority: 'Ukraine, NSSMC', date: '14 April 2025', note: 'stockity.id/ua listed as an unlicensed entity offering financial products.', source: iscan(37134), primary: true },
+    ],
+    strengths: ['Company listed in the Vanuatu licence register', '$10 minimum deposit and $1 minimum trade', '$10,000 demo account'],
+    drawbacks: ['10% fee if you withdraw before trading twice your deposit', 'Payouts of up to 83% on a Standard account', '$30 monthly fee after 90 days without activity'],
+    avoidIf: 'You want to deposit, look around and take your money back out. That costs 10% here.',
+    sources: [{ label: 'Stockity client agreement', url: 'https://stockity2.com/en/legal/agreement' }, { label: 'Stockity account statuses', url: 'https://stockity2.com/en/features/statuses' }, { label: 'Stockity licence and company details', url: 'https://stockity2.com/en/legal/regulations' }, { label: 'Stockity copy trading agreement', url: 'https://stockity2.com/en/legal/copy-trading-agreement' }, { label: 'VFSC list of licensed financial dealers', url: 'https://www.vfsc.vu/financial-dealers-licensee-list/' }, iscan(37134), { label: 'TrustyOptions review', url: 'https://trustyoptions.com/binary-options/stockity' }, { label: 'WikiFX profile', url: 'https://www.wikifx.com/en/dealer/2364721101.html' }],
+    checked: { date: '2026-12-31', label: '31 December 2026' },
   },
   {
     slug: 'world-forex', name: 'World Forex', mark: 'WF',
