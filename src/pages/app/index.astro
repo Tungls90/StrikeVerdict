@@ -1,6 +1,6 @@
 ---
 import '../../styles/app.css';
-const here = new URL('/app/', Astro.site).href;
+const here = new URL('/app/', Astro.site).href, short = new URL('/#khong-dem', Astro.site).href;
 ---
 <!doctype html>
 <html lang="vi">
@@ -17,8 +17,8 @@ const here = new URL('/app/', Astro.site).href;
     <p class="tip" id="mine-t" role="status" hidden></p>
     <div class="tip" id="tip" hidden><p id="tip-t"></p><button class="btn btn-main" id="install" type="button" hidden>Cài ứng dụng</button></div>
     <section class="gate" id="gate" hidden>
-      <div><h2>Kết nối thiết bị này</h2><p class="soft">Nhập mã 8 ký tự hiện trên máy tính, hoặc khóa quản trị, chỉ một lần. Sau đó chỉ cần bấm biểu tượng là xem được. Thiết bị chỉ được quyền xem số click và không lưu khóa.</p></div>
-      <form id="form"><label for="key">Mã kết nối hoặc khóa quản trị (ADMIN_TOKEN)</label><input id="key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" /><button class="btn btn-main">Kết nối</button></form>
+      <div><h2>Kết nối thiết bị này</h2><p id="how">Nhập khóa quản trị ADMIN_TOKEN, lấy ở Hostinger, mục Environment variables.</p><p class="small soft">Chỉ cần nhập một lần. Thiết bị chỉ được xem số click và không lưu khóa.</p></div>
+      <form id="form"><label for="key" id="key-l">Khóa quản trị (ADMIN_TOKEN)</label><input id="key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" /><button class="btn btn-main">Kết nối</button></form>
     </section>
     <div id="app" hidden>
       <div class="when">
@@ -36,11 +36,11 @@ const here = new URL('/app/', Astro.site).href;
       </div>
     </div>
     <section class="own" id="own" hidden>
-      <p>Để click của chính bạn không bị tính: mở <b id="own-l">{`${here}#khong-dem`.replace('https://', '')}</b> một lần bằng trình duyệt bạn hay dùng.</p>
+      <p>Để click của chính bạn không bị tính: mở <b id="own-l" data-url={short}>{short.replace('https://', '')}</b> một lần bằng trình duyệt bạn hay dùng.</p>
       <button class="btn" id="own-c" type="button">Sao chép link</button>
       <p class="small soft">Click là lượt bấm sang trang của sàn, không phải lượt đăng ký. Số đăng ký xem trong tài khoản đối tác của từng sàn.</p>
     </section>
-    <p class="foot"><button class="btn" id="mine" type="button">Không đếm click của tôi</button><button class="btn" id="bye" type="button" hidden>Ngắt kết nối thiết bị này</button></p>
+    <p class="foot"><button class="btn" id="stats" type="button" hidden>Xem thống kê</button><button class="btn" id="mine" type="button">Không đếm click của tôi</button><button class="btn" id="bye" type="button" hidden>Ngắt kết nối thiết bị này</button></p>
   </main>
   <dialog id="qr" aria-labelledby="qr-h" data-url={here}><h2 id="qr-h">Kết nối điện thoại</h2>
     <div class="code" id="qr-img"></div><p class="big" id="qr-code"></p>
@@ -147,7 +147,10 @@ const here = new URL('/app/', Astro.site).href;
   const post = async (path: string, body: object) => { const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
   const why = (x: any) => say(x instanceof TypeError || x instanceof SyntaxError ? 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.' : x.message);
   const join = async (key: string) => { try { await post('/api/clicks/connect', { key }); $<HTMLInputElement>('key').value = ''; await load(); } catch (x) { why(x); } };
-  if (matchMedia('(pointer: coarse)').matches) $<HTMLInputElement>('key').type = 'text'; // a short code is easier to type when it can be seen
+  if (matchMedia('(pointer: coarse)').matches && location.protocol !== 'app:') {
+    $<HTMLInputElement>('key').type = 'text'; // a short code is easier to type when it can be seen
+    $('key-l').textContent = 'Mã 8 ký tự'; $('how').textContent = 'Trên máy tính, mở SV Clicks và bấm Kết nối điện thoại ở góc trên bên phải. Mã 8 ký tự nằm ngay dưới hình QR. Không có máy tính ở gần thì nhập khóa quản trị ADMIN_TOKEN.';
+  }
   $('form').addEventListener('submit', (e) => { e.preventDefault(); join($<HTMLInputElement>('key').value.trim()); });
   const nice = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`, qr = $<HTMLDialogElement>('qr');
   $('phone').addEventListener('click', async () => {
@@ -161,16 +164,16 @@ const here = new URL('/app/', Astro.site).href;
   // Browsers and the installed apps keep separate marks, so the Windows program sends the owner to the browser they browse with.
   const MINE = '#khong-dem'; let skip = false;
   const mark = (t = '') => { $('mine').textContent = skip ? 'Đếm lại click của tôi' : 'Không đếm click của tôi'; if (t) { $('mine-t').textContent = t; $('mine-t').hidden = false; scrollTo(0, 0); } };
-  const setMine = async (v: boolean) => { try { skip = (await post('/api/clicks/mine', { skip: v })).skip === true; say(''); mark(skip ? 'Xong. Click của bạn từ trình duyệt này không bị đếm nữa. Nếu dùng thêm trình duyệt khác, hãy bấm nút này ở đó.' : 'Click của bạn từ trình duyệt này được đếm lại.'); } catch (x) { why(x); } };
+  const setMine = async (v: boolean) => { try { skip = (await post('/api/clicks/mine', { skip: v })).skip === true; say(''); mark(skip ? 'Xong. Click của bạn từ trình duyệt này không bị đếm nữa. Nếu dùng thêm trình duyệt khác, hãy làm lại ở đó.' : 'Click của bạn từ trình duyệt này được đếm lại.'); } catch (x) { why(x); } };
   $('mine').addEventListener('click', () => {
     if (location.protocol === 'app:') { open($('qr').dataset.url + MINE); mark('Đã mở trình duyệt để tắt đếm ở đó. Dùng nhiều trình duyệt thì sao chép link ở cuối trang và mở trong từng trình duyệt.'); }
-    else if (inApp && ios) mark('Trên iPhone, hãy mở Safari và vào strikeverdict.com/app/#khong-dem để tắt đếm cho Safari.');
+    else if (inApp && ios) mark('Trên iPhone, hãy mở Safari và vào strikeverdict.com/#khong-dem để tắt đếm cho Safari.');
     else setMine(!skip);
   });
   let back = 0;
   $('own-c').addEventListener('click', async () => {
     const b = $('own-c'); clearTimeout(back);
-    try { await navigator.clipboard.writeText($('qr').dataset.url + MINE); b.textContent = 'Đã sao chép'; }
+    try { await navigator.clipboard.writeText($('own-l').dataset.url!); b.textContent = 'Đã sao chép'; }
     catch { getSelection()!.selectAllChildren($('own-l')); b.textContent = 'Link đã được bôi đen, hãy chép tay'; }
     back = window.setTimeout(() => { b.textContent = 'Sao chép link'; }, 2500);
   });
@@ -188,8 +191,11 @@ const here = new URL('/app/', Astro.site).href;
     $('install').addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('install').hidden = true; });
     addEventListener('appinstalled', () => { $('tip').hidden = true; });
   }
-  if (location.hash === MINE) { history.replaceState(null, '', location.pathname); setMine(true); }
+  // This link has one job, so it asks for no key and shows only the result.
+  const only = location.hash === MINE;
+  if (only) { history.replaceState(null, '', location.pathname); $('tip').hidden = true; $('stats').hidden = false; setMine(true); }
   else if (location.protocol !== 'app:') fetch('/api/clicks/mine', { cache: 'no-store' }).then((r) => r.json()).then((j) => { skip = j.skip === true; mark(); }).catch(() => {});
+  $('stats').addEventListener('click', () => { $('stats').hidden = true; $('mine-t').hidden = true; load(); });
   // An iPhone keeps Safari and the installed app apart, so there the code is saved for the app instead of being used up here.
-  load().then(() => { if (code && !$('gate').hidden && (inApp || !ios)) join(code); });
+  if (!only) load().then(() => { if (code && !$('gate').hidden && (inApp || !ios)) join(code); });
 </script>

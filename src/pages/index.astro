@@ -89,3 +89,8 @@ const faq = [
     document.startViewTransition(() => show(f)).ready.catch(() => {});
   });
 </script>
+<script>
+  // The site owner's short link: it leads to the page that stops counting this browser's clicks.
+  const own = () => { if (location.hash === '#khong-dem') location.replace('/app/#khong-dem'); };
+  own(); addEventListener('hashchange', own);
+</script>
