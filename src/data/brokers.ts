@@ -109,6 +109,7 @@ const raw: Broker[] = [
     warnings: [
       { authority: 'Ukraine, NSSMC', date: '6 March 2024', note: 'IQOPTION LTD listed as an unlicensed entity offering financial services.', source: iscan(29342), primary: true },
       { authority: 'India, RBI', date: '19 November 2025', note: 'Entry 25 on the Alert List of platforms not authorised for forex trading. The date is that of the list we read.', source: RBI, primary: true },
+      { authority: 'South Africa, FSCA', date: '16 March 2023', note: 'Second warning about IQ OPTION LLC, after one in April 2022. Not authorised to provide financial services there.', source: { label: 'FSCA press release', url: 'https://www.fsca.co.za/_api/cr3ad_newses%288125680b-badb-f011-8544-7ced8d771bb0%29/cr3ad_document/$value' }, primary: true },
       { authority: 'Brazil, CVM', note: 'Warned that IQ Option is not authorised there.', source: DT('iq-option'), primary: false },
       { authority: 'New Zealand, FMA', note: 'Warned that IQ Option is not authorised there.', source: DT('iq-option'), primary: false },
       { authority: 'Singapore, MAS', note: 'Reported to have warned that IQ Option may be offering unauthorised services.', source: BOR('iq-option'), primary: false },

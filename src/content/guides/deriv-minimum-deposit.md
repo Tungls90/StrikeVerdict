@@ -56,7 +56,7 @@ A bigger deposit does not improve your odds. Start with the free demo, and only 
 
 We searched each official register on 30 December 2026.
 
-- **South Africa:** no Deriv company appears in the FSCA lists of authorised financial service providers or over-the-counter derivative providers.
+- **South Africa:** no Deriv company appears in the FSCA lists of authorised financial service providers or over-the-counter derivative providers. Exchange control rules also bar South African bank cards for funding international trading accounts, so read [the rules in South Africa](/learn/binary-options-south-africa/) before you choose a method.
 - **Kenya:** no Deriv company appears in the CMA lists of licensed online forex brokers.
 - **Nigeria:** a search for Deriv in the SEC register of operators returned nothing. The SEC has also published proposed rules that would ban binary options marketed to retail clients. They are a proposal, and we found no final version.
 

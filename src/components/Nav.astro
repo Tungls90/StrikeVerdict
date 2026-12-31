@@ -9,7 +9,7 @@ const items: { href: string; label: string; subs?: Sub[]; all?: string }[] = [
   { href: '/reviews/', label: 'Reviews', all: 'All reviews', subs: brokers.map((b) => [`/reviews/${b.slug}/`, b.name, b.slug]) },
   { href: '/compare/', label: 'Compare', all: 'Compare any brokers', subs: pairs.slice(0, 5).map((p) => [`/compare/${p.slug}/`, `${known(p.a)} vs ${known(p.b)}`]) },
   { href: '/scams/', label: 'Scams', subs: [['/scams/#latest', 'Latest warnings'], ['/scams/#tricks', 'Common tricks'], ['/scams/#blacklist', 'Blacklist'], ['/scams/#victim', 'If you were scammed'], ['/scams/#report', 'Report a scam']] },
-  { href: '/learn/', label: 'Learn', all: 'All guides', subs: [['/learn/how-to-trade-in-6-steps/', 'How to trade in 6 steps'], ['/learn/what-are-binary-options/', 'What is a binary option?'], ['/learn/check-a-broker/', 'How to check a broker'], ['/learn/where-binary-options-are-banned/', 'Where they are banned'], ['/learn/binary-options-legal-in-india/', 'Rules in India'], ['/learn/strategies/', 'Strategies']] },
+  { href: '/learn/', label: 'Learn', all: 'All guides', subs: [['/learn/how-to-trade-in-6-steps/', 'How to trade in 6 steps'], ['/learn/what-are-binary-options/', 'What is a binary option?'], ['/learn/check-a-broker/', 'How to check a broker'], ['/learn/where-binary-options-are-banned/', 'Where they are banned'], ['/learn/binary-options-legal-in-india/', 'Rules in India'], ['/learn/binary-options-south-africa/', 'Rules in South Africa'], ['/learn/strategies/', 'Strategies']] },
   { href: '/tools/', label: 'Tools', subs: [['/tools/journal/', 'Trade journal'], ['/tools/#break-even', 'Break-even calculator'], ['/tools/#outlook', 'Expected result'], ['/tools/#streaks', 'Losing streaks']] },
 ];
 ---

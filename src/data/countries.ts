@@ -3,7 +3,7 @@ import { brokers } from './brokers'; import rules from './restricted.json';
 /** Country codes for the regulators named in broker alerts. The build stops if a new alert names a country that is missing here. */
 const CODES: Record<string, string> = {
   Australia: 'AU', Brazil: 'BR', Canada: 'CA', Chile: 'CL', Cyprus: 'CY', India: 'IN', Indonesia: 'ID', Italy: 'IT', Malaysia: 'MY', 'New Zealand': 'NZ', Nigeria: 'NG',
-  Poland: 'PL', Portugal: 'PT', Singapore: 'SG', Spain: 'ES', Ukraine: 'UA', 'United Kingdom': 'GB', 'United States': 'US',
+  Poland: 'PL', Portugal: 'PT', Singapore: 'SG', 'South Africa': 'ZA', Spain: 'ES', Ukraine: 'UA', 'United Kingdom': 'GB', 'United States': 'US',
 };
 
 /** Brokers with an alert, by country: { MY: ['quotex', ...] } */
