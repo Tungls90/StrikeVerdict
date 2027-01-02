@@ -3,7 +3,7 @@ import '../../styles/news.css'; import Base from '../../layouts/Base.astro'; imp
 import { render } from 'astro:content'; import { articles, ratesFor } from '../../data/articles'; import { articleChart, barChart, growthChart } from '../../scripts/article-chart'; import { brokers } from '../../data/brokers'; import { site } from '../../data/site'; import { day } from '../../scripts/news-view';
 export const getStaticPaths = async () => (await articles()).map((a) => ({ params: { slug: a.id }, props: { a } }));
 const { a } = Astro.props, d = a.data, { Content } = await render(a), rates = ratesFor(d);
-const draw = (weeks: number, W: number, H: number, font: number) => (rates ? articleChart(d.pair!, rates, { weeks, W, H, font, events: d.events, levels: d.levels }) : d.bars ? barChart(d.bars, W, H, font) : growthChart(d.growth!, 60, W, H, font));
+const draw = (weeks: number, W: number, H: number, font: number) => (rates ? articleChart(d.pair!, rates, { weeks, W, H, font, events: d.events, levels: d.levels }) : d.bars ? barChart(d.bars, d.barUnit, W, H, font) : growthChart(d.growth!, 60, W, H, font));
 ---
 <Base title={d.seoTitle ?? d.title} description={d.description} crumbs={[['News', '/news/'], [d.title, `/news/${a.id}/`]]} schema={{ '@type': 'NewsArticle', headline: d.title, description: d.description, datePublished: d.date, dateModified: d.date, author: { '@type': 'Organization', name: site.name, url: site.url }, mainEntityOfPage: `${site.url}/news/${a.id}/`, image: `${site.url}/og.png` }}>
   <div class="wrap">

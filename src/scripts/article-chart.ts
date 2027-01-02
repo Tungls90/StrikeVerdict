@@ -41,17 +41,18 @@ export function growthChart(rate: number, months: number, W: number, H: number, 
 }
 
 const money = (m: number) => (m >= 1000 ? `$${(m / 1000).toFixed(2)}bn` : `$${Math.round(m)}m`);
-/** Amounts in millions of US dollars, one row each, with the figure written at the end of the bar. */
-export function barChart(list: [string, number][], W: number, H: number, font: number): string {
-  const top = Math.max(...list.map(([, v]) => v)), L = font * 5.6, R = W - font * 5.2, row = H / list.length, h = row * .56;
-  const s = list.map(([t, v], i) => { const y = row * i + (row - h) / 2, w = Math.max(2, ((R - L) * v) / top), mid = (row * (i + .5) + font * .35).toFixed(1); return `<text x="0" y="${mid}">${t}</text><path class="cn" d="M${L} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h-${w.toFixed(1)}Z"/><text class="ct" x="${(L + w + font * .6).toFixed(1)}" y="${mid}">${money(v)}</text>`; }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" style="--cf:${font}px" role="img" aria-label="${list.map(([t, v]) => `${t}: ${money(v)}`).join(', ')}">${s}</svg>`;
+/** One row for each amount, in millions of US dollars or as a plain number, with the figure written at the end of the bar. */
+export function barChart(list: [string, number][], unit: 'usd' | 'number', W: number, H: number, font: number): string {
+  const say = unit === 'usd' ? money : String;
+  const top = Math.max(...list.map(([, v]) => v)), L = font * .56 * Math.max(10, ...list.map(([t]) => t.length)), R = W - font * 5.2, row = H / list.length, h = row * .56;
+  const s = list.map(([t, v], i) => { const y = row * i + (row - h) / 2, w = Math.max(2, ((R - L) * v) / top), mid = (row * (i + .5) + font * .35).toFixed(1); return `<text x="0" y="${mid}">${t}</text><path class="cn" d="M${L} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h-${w.toFixed(1)}Z"/><text class="ct" x="${(L + w + font * .6).toFixed(1)}" y="${mid}">${say(v)}</text>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="--cf:${font}px" role="img" aria-label="${list.map(([t, v]) => `${t}: ${say(v)}`).join(', ')}">${s}</svg>`;
 }
 
 /** The small picture on an article card. Without rates it shows the article's own figure: its bars, one tile for each thing counted, or the claimed return. */
 export function thumb(daily: Daily | null, { growth = .06, count, bars: amounts }: { growth?: number; count?: [number, string]; bars?: [string, number][] } = {}): string {
   const W = 360, H = 170, words = (big: string, small: string) => `<text class="ct" x="12" y="48" style="font-size:42px">${big}</text><text x="13" y="72" style="font-size:18px">${small}</text>`;
-  if (!daily && amounts) {
+  if (!daily && amounts && !count) {
     const top = Math.max(...amounts.map(([, v]) => v)), step = (W - 24) / amounts.length, w = +(step * .66).toFixed(1);
     return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="cg" d="M0 158H${W}"/><path class="cn" d="${amounts.map(([, v], i) => { const h = Math.max(2, (142 * v) / top).toFixed(1); return `M${(12 + step * i + (step - w) / 2).toFixed(1)} 158v-${h}h${w}v${h}Z`; }).join('')}"/></svg>`;
   }
